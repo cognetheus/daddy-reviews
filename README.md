@@ -414,3 +414,11 @@ daddy-reviews symbol-impact --root . --changed src/lib/math.ts --symbol calculat
 ```
 
 This is **not** TypeScript compiler-aware symbol resolution. Reexports, default/namespace imports, type-only imports, complex scopes and runtime dispatch remain unsupported; no candidate becomes an automatic finding. See [graph limitations](docs/GRAPH.md).
+
+## Author
+
+Built and maintained by **Hassan Ali** ([Cognetheus](https://github.com/cognetheus)), Lead AI & Full Stack Engineer in Lahore, Pakistan.
+
+- Website: [cognetheus.dev](https://cognetheus.dev)
+- More of my AI agent and LLM work: [AI agent development](https://cognetheus.dev/expertise/ai-agent-development)
+- LinkedIn: [linkedin.com/in/cognetheus](https://linkedin.com/in/cognetheus)
