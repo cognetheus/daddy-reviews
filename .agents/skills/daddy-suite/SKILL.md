@@ -4,7 +4,7 @@ description: Coordinate engineering discovery, implementation, debugging, code r
 ---
 
 # Daddy suite router
-Read root AGENTS.md and docs/DADDY_SUITE_INTEGRATION.md; for review engine changes also read docs/REVIEW_ENGINE_EXECUTION_PLAN.md. Identify user intent, scope, desired outcome and authority. Inspect actual available skills/tools, do not assume plugin availability.
+Read root AGENTS.md, .daddy/INDEX.md and .daddy/STATE.md. Use the canonical .daddy/MASTER_PLAN.md, relevant TASKS, CAPABILITY_MATRIX and acceptance gates; consult the previous review and suite docs for detailed R&D only. Identify user intent, scope, desired outcome and authority. Inspect actual available skills/tools, do not assume plugin availability.
 
 Route to one workflow owner:
 - Design/R&D/architecture/specifications: Daddy (if installed); use Superpowers brainstorming/planning only to fill gaps, avoid repeating approved design.
