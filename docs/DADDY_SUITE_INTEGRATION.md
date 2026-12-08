@@ -1,6 +1,6 @@
 # Daddy unified engineering suite — integration charter
 
-Date: 2026-12-08. This is the suite design and integration backlog. It complements REVIEW_ENGINE_EXECUTION_PLAN.md; that plan remains the code-review engine delivery authority. Main includes the native Claude review reset. No external plugin is installed by these files.
+Date: 2026-12-08. Historical suite design and integration reference. The canonical implementation sequence and current status are in [the master catalog](../.daddy/INDEX.md). S0–S7 IDs below are retained for traceability, not a competing schedule. Main includes the native Claude review reset. No external plugin is installed by these files.
 
 ## Product boundaries
 Daddy is the single engineering entry point and policy/architecture coordinator. Daddy Reviews is the dedicated program intelligence and review engine. Superpowers supplies delivery methodology; Codex Security supplies independent security workflows; OpenAI Developers supplies official OpenAI-specific workflows; Context7 supplies version-aware documentation; GitHub supplies source-control operations. Use upstream implementations when available, never copy proprietary content, never silently substitute a weaker workflow. Keep runtime adapters independent; no dependency on a particular LLM inside the semantic engine. Support ChatGPT, Codex and Claude Code by capability discovery, not by assuming all tools are portable. Do not modify daddy-gpt or other repositories in this phase.
