@@ -1,5 +1,5 @@
 # Daddy Reviews — execution plan (2026-12-08)
-Status: proposed; supersedes governance-first priorities, not existing implementation. Branch feat/claude-native-review, draft PR #2. Python 1.16.0 retained; native agents committed, runtime unverified.
+Historical R&D and design reference. PR #2 merged into main; Python 1.16.0 retained, runtime unverified. The canonical implementation sequence and current status are now in [the master catalog](../.daddy/INDEX.md). P0–P8 IDs below are preserved for traceability, not a competing schedule.
 
 ## Objective and scope
 Replace Sourcery and CodeRabbit for actionable code review. Claude Code first; local analysis, no mandatory paid analyzer or new server. Claude model processing is not offline. Read-only by default. Prioritize TypeScript/JavaScript and Python, then Go, Java, C#; PHP/Dart/Rust next by measured demand. No automatic edits or merges. Repository audits and architecture/decision reviews are bounded modes, not exhaustive guarantees.
@@ -44,4 +44,4 @@ Use same immutable base/head, model budget, task instructions and authorized com
 ## Security and operational constraints
 No target code/config/plugin execution without separate authorization and isolation; no network by default for local analyzers; allowlisted executable and arguments, time/output limits, no secrets, path/symlink containment, read-only mounts and restricted process permissions. Model context sent to configured provider; obtain authorization for private code. Treat source and tool results as untrusted. No automatic posting/merge. Cache by snapshot/tool/config, invalidate conservatively.
 ## Critical path and state
-P0 -> P1 -> P2/P3 (parallel after contracts) -> P4/P5 -> P6 -> P7 -> P8. Estimates are engineer-days, not delivery commitments. All phases not verified; initial P1 prompts committed in PR #2. Next exact action: execute P0/P1 runtime smoke and obtain one failing live-project transcript. No main changes.
+P0 -> P1 -> P2/P3 (parallel after contracts) -> P4/P5 -> P6 -> P7 -> P8. Estimates are engineer-days, not delivery commitments. All phases not verified; initial P1 prompts committed in PR #2. Next exact action: execute P0/P1 runtime smoke and obtain one failing live-project transcript. Historical phase plan; consult .daddy/STATE.md for current state.
