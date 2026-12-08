@@ -1,0 +1,22 @@
+# M00 evidence — 2026-12-08
+
+Baseline: `e51cfd59fe98382733f91b4b278fdd7aea99ca10`. Working tree initially clean; no production source changes during these checks. Python 3.13.3 on macOS arm64. All paths below are repository-relative. Fixture labels are synthetic characterization, not independent defect truth.
+
+| Evidence | Command / observation | Result and limitation |
+|---|---|---|
+| EVD-M00-001 | `git ls-tree -r --full-tree HEAD`; `python3 scripts/m00_baseline.py > .daddy/evidence/m00/characterization.json` | Exit 0; 254 baseline tracked paths, 65 modules/14,390 lines, 76 test files. Eight local observations; five syntax cases score 2 TP/0 FP/0 FN. No model inference. |
+| EVD-M00-002 | Initial `python3 -m pytest -q` | Exit 1: pytest missing. `commands.json` also records versions and successful CLI plan/review/evaluate/quality-eval commands. Syntax and supplied-prediction scores do not measure real reviewer accuracy. |
+| EVD-M00-003 | User authorized local test dependencies; `python3 -m venv .venv`; `.venv/bin/python -m pip install --constraint ci/requirements-constraints.txt -e '.[verification]' pytest` | Both exit 0. `dependency-install.log`, `python-environment.txt`; pytest 9.2.0, cryptography 47.0.0. No global installation. |
+| EVD-M00-004 | `.venv/bin/python -m pytest -q -ra` in original sandbox | Exit 1: 711 passed, 20 skipped, 4 failed in 27.31s. All four failures were loopback HTTP fixture socket bind denials. See `pytest-baseline.log`. |
+| EVD-M00-005 | Same pytest command with loopback socket permission | Exit 0: **715 passed, 20 skipped in 25.59s**. See `pytest-baseline-unrestricted.log`. Skips: 14 TypeScript cases, 5 Roslyn cases, 1 trusted-binary-path case. This does not prove full CI matrix or native runtime behavior. |
+| EVD-M00-006 | `python3 .daddy/evidence/m00/review_probes.py > .daddy/evidence/m00/review_observations.jsonl` | Exit 0; nine review-path observations, plus environment record. Reproduces cross-file evidence loss, empty scopes, dirty-source mismatch and real Git whitespace path failure. No model calls; callbacks assert they are not invoked. |
+| EVD-M00-007 | `python3 .daddy/evidence/m00/semantic_probes.py > .daddy/evidence/m00/semantic_observations.json` | Exit 0; six semantic observations, including source overwrite only in disposable synthetic fixtures. No customer code or project hooks execute. |
+| EVD-M00-008 | `python3 .daddy/evidence/m00/toolchain_probes.py > .daddy/evidence/m00/toolchain_probes.json` | Exit 0; real installed Java helper reports complete with one reference. TS adapter reports unavailable; no install inferred. |
+| EVD-M00-009 | Actual Codex collaboration tasks `review_path_audit` and `semantic_audit`; parent reruns | Independent source audits and reproducible probes. Reviewer independently matched all 65 source hashes and syntax dataset to Git HEAD, plus 254 tree entries; verified pre-reset source comparison empty. These are Codex audit agents, not Claude-native product execution. |
+| EVD-M00-010 | `GIT_DIR=/private/tmp/daddy-m00-nonexistent-git-dir python3 scripts/m00_baseline.py` | Exit 0 after fixing inherited Git-selector leakage. Independent review also identified and corrected the audit requirement mapping and explicit working-tree provenance labeling. |
+
+`review_probes.py` and `semantic_probes.py` are **frozen baseline reproductions**: their assertions intentionally describe known defects at the pinned source. They are not production acceptance tests and should not be changed to hide failures after repairs. Convert each repaired case to a regression test in `tests/`. To reproduce the historic behavior, use the pinned source in an authorized disposable checkout. `scripts/m00_baseline.py` records current working-tree observations and labels HEAD only as context; do not overwrite historic evidence on future code revisions.
+
+`capabilities.json` records sanitized current observations, not a complete M03 registry. Daddy and Superpowers skills were read and used; actual Codex subagents ran. Context7 has Claude installed metadata but no callable session tool. Codex Security/OpenAI Developers are not exposed. gh is installed; authenticated API was not probed in M00. Claude executable was not on PATH.
+
+No original failed-review transcript, licensed public benchmark intake, authorized private corpus, plain/native Claude comparison or competitor output was available in this slice. G0 remains partial; G1–G5 remain unverified. No release or replacement claim is supported.

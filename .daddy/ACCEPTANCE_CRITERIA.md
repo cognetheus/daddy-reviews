@@ -2,7 +2,7 @@
 These are proposed acceptance thresholds, not observed results. No phase is complete by documentation alone. Evidence: exact commit, fixture/version, command/exit status or actual agent trace, expected/actual result, sanitized artifact, adjudicator and date. Any unresolved critical safety issue blocks release.
 | Gate | Required measurable outcome | Tests | Status |
 |---|---|---|---|
-| G0 baseline | actual inventory and reproducible tests/review baseline; failing transcript reproduced or specific missing evidence disclosed; dataset pin and permission record | T00,T03 | not-run |
+| G0 baseline | actual inventory and reproducible tests/review baseline; failing transcript reproduced or specific missing evidence disclosed; dataset pin and permission record | T00,T03 | partial: M00 inventory/local tests and limitation disclosure observed; licensed corpus/native comparisons pending |
 | G1 early native proof | actual specialist+challenger invocation; positive fixture detected with source evidence and safe decoy refuted; working/untracked/clean/branch modes work; all partial/unavailable runs explicitly labeled; no source edits | T01,T02 | not-run |
 | G2 component value | each added analyzer/context/semantic/graph/challenge/security/feedback component must produce adjudicated incremental useful findings or measurable retrieval/precision improvement on paired fixtures without material severe-recall regression; zero stale/cross-snapshot false claims; if no value, disable/revise or record explicit scope exception | T04-T09,T11,T13 | not-run |
 | G3 workflow | successful real feature and bugfix and review; authorized security/doc/GitHub paths tested; all missing capabilities explicit; no duplicate loops or unauthorized side effects | T03,T10-T15 | not-run |

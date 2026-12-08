@@ -23,4 +23,13 @@ All tasks initially not-started unless STATE says otherwise. Phase IDs stable; d
 | M17 evaluation engineer | incremental M00; final M16 | M17.1 repeat comparable pinned baseline; M17.2 analyzer-only/native/semantic/hybrid/challenger ablations; M17.3 authorized CodeRabbit/Sourcery comparator; M17.4 holdout public/private repeated blind adjudication; M17.5 compare engineering workflow success vs standalone plugins | eval harness/reports, STATE | T17/G5; no replacement claim on failure |
 | M18 maintainer | M17 | M18.1 security/negative/performance and compatibility hardening; M18.2 real opt-in project pilot; M18.3 documentation/support and rollback drill; M18.4 acceptance ledger and explicit release approval | tests/, docs/, release artifact, STATE | T18/G5; rollback release |
 ## Task record
+### M00 execution slice — 2026-12-08
+- Owner: implementation/evaluation engineer with independent Codex review agents. Baseline `e51cfd59fe98382733f91b4b278fdd7aea99ca10`; requirements DS-010/012/013; G0/T00/T03 observations, not gate completion.
+- M00.1 **verified**: [audit](M00_AUDIT.md), source/tree inventory, twelve repair items, existing reusable boundaries and failure reproductions.
+- M00.2 **verified for available environment**: full pytest 715 passed/20 skipped, exit 0; Java positive/TS-unavailable smoke, CLI and syntax baseline. Missing optional tools remain explicit. See [EVD-M00-001–010](evidence/m00/README.md).
+- M00.3 **in-progress**: local empty/missing finding mechanisms reproduced; original failure transcript remains unavailable, exact historic cause unproven.
+- M00.4 **in-progress**: legacy source and five-case syntax dataset pinned; native/plain/comparator results not run. M00.5 **not-started**: corpus rights, split and blind labels pending.
+- Files: new `scripts/m00_baseline.py`, audit/evidence artifacts and catalog updates only. Production source unchanged. Independent review corrected harness environment leakage, provenance labeling and requirement mapping; observed legacy defects remain open for their planned phases.
+- Rollback: revert only this slice's files/catalog changes. No push, merge, other repository edits or release performed. G0 remains partial.
+
 For each task: status(not-started/in-progress/blocked/implemented-unverified/verified), owner, requirement IDs, actual files, prerequisites, fixture, commands+exit codes, expected/actual result, evidence pointer, rollback, remaining limitations. Before edits specify tests; after edits run affected checks. Do not mark phase verified while required task lacks proof.

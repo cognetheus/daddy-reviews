@@ -1,0 +1,136 @@
+[
+  {
+    "command": [
+      "git",
+      "--version"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 0.007,
+    "stdout": "git version 2.55.0\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "node",
+      "--version"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 0.015,
+    "stdout": "v22.15.0\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "go",
+      "version"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 0.034,
+    "stdout": "go version go1.27.1 darwin/arm64\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "java",
+      "-version"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 0.145,
+    "stdout": "",
+    "stderr": "java version \"25.0.1\" 2025-10-21 LTS\nJava(TM) SE Runtime Environment (build 25.0.1+8-LTS-27)\nJava HotSpot(TM) 64-Bit Server VM (build 25.0.1+8-LTS-27, mixed mode, sharing)\n"
+  },
+  {
+    "command": [
+      "gh",
+      "--version"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 0.145,
+    "stdout": "gh version 2.100.0 (2026-09-03)\nhttps://github.com/cli/cli/releases/tag/v2.100.0\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "codex",
+      "--version"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 0.014,
+    "stdout": "codex-cli 0.174.0-alpha.17\n",
+    "stderr": "WARNING: proceeding, even though we could not create PATH aliases: Operation not permitted (os error 1)\n"
+  },
+  {
+    "command": [
+      "/Library/Frameworks/Python.framework/Versions/3.13/bin/python3",
+      "-m",
+      "pytest",
+      "-q"
+    ],
+    "exit_code": 1,
+    "elapsed_seconds": 0.021,
+    "stdout": "",
+    "stderr": "/Library/Frameworks/Python.framework/Versions/3.13/bin/python3: No module named pytest\n"
+  },
+  {
+    "command": [
+      "/Library/Frameworks/Python.framework/Versions/3.13/bin/python3",
+      "-m",
+      "daddy_reviews.cli",
+      "plan",
+      "--task",
+      "Review PR",
+      "--changed",
+      "src/auth/tenant.py"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 0.176,
+    "stdout": "{\n  \"mode\": \"pr\",\n  \"depth\": 3,\n  \"reasons\": [\n    \"high impact boundary: src/auth/tenant.py\"\n  ],\n  \"dimensions\": [\n    \"data-contract\",\n    \"functionality\",\n    \"integration\",\n    \"maintainability\",\n    \"security\",\n    \"tests\"\n  ]\n}\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "/Library/Frameworks/Python.framework/Versions/3.13/bin/python3",
+      "-m",
+      "daddy_reviews.cli",
+      "review",
+      "--root",
+      ".",
+      "--base",
+      "HEAD~1",
+      "--head",
+      "HEAD"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 0.629,
+    "stdout": "{\n  \"report_version\": \"1.7.0\",\n  \"scope\": \"local_diff_plus_bounded_repository_context\",\n  \"plan\": {\n    \"mode\": \"pr\",\n    \"depth\": 1,\n    \"reasons\": [\n      \"localized changes; expand only if evidence warrants it\"\n    ],\n    \"dimensions\": [\n      \"functionality\",\n      \"maintainability\",\n      \"tests\"\n    ]\n  },\n  \"review_tier\": {\n    \"tier\": \"trivial\",\n    \"changed_files\": 1,\n    \"changed_lines\": 2,\n    \"reasons\": [\n      \"diff size: 1 files, 2 changed lines\"\n    ],\n    \"recommended_reviewers\": [\n      \"code-quality\"\n    ],\n    \"context_only_files\": [],\n    \"review_required_files\": [\n      \"docs/DADDY_SUITE_INTEGRATION.md\"\n    ],\n    \"warnings\": []\n  },\n  \"standards\": {\n    \"status\": \"not_configured\",\n    \"path\": \".daddy-reviews/standards.json\",\n    \"applicable_rules\": [],\n    \"warnings\": [],\n    \"merge_enforcement\": \"disabled\"\n  },\n  \"stack\": {\n    \"manifest_count\": 4,\n    \"manifests\": [\n      {\n        \"path\": \"pyproject.toml\",\n        \"ecosystem\": \"python\",\n        \"declared_packages\": [\n          {\n            \"name\": \"cryptography\",\n            \"declared_constraint\": \"cryptography>=43,<48\",\n            \"group\": \"extra:verification\"\n          }\n        ],\n        \"package_count\": 1,\n        \"runtime_targets\": [\n          \">=3.10\"\n        ],\n        \"framework_candidates\": [],\n        \"orm_candidates\": [],\n        \"warnings\": []\n      },\n      {\n        \"path\": \"tooling/typescript/package.json\",\n        \"ecosystem\": \"typescript/javascript\",\n        \"declared_packages\": [\n          {\n            \"name\": \"typescript\",\n            \"declared_constraint\": \"6.0.3\",\n            \"group\": \"dependencies\"\n          }\n        ],\n        \"package_count\": 1,\n        \"runtime_targets\": [],\n        \"framework_candidates\": [],\n        \"orm_candidates\": [],\n        \"warnings\": []\n      },\n      {\n        \"path\": \"tooling/dotnet/DaddySemanticIndexer.csproj\",\n        \"ecosystem\": \"dotnet\",\n        \"declared_packages\": [],\n        \"package_count\": 0,\n        \"runtime_targets\": [\n          \"net8.0\"\n        ],\n        \"framework_candidates\": [],\n        \"orm_candidates\": [],\n        \"warnings\": []\n      },\n      {\n        \"path\": \"ci/requirements-constraints.txt\",\n        \"ecosystem\": \"python\",\n        \"declared_packages\": [\n          {\n            \"name\": \"cryptography\",\n            \"declared_constraint\": \"cryptography==47.0.0\",\n            \"group\": \"requirements\"\n          },\n          {\n            \"name\": \"cffi\",\n            \"declared_constraint\": \"cffi==2.1.1\",\n            \"group\": \"requirements\"\n          },\n          {\n            \"name\": \"pycparser\",\n            \"declared_constraint\": \"pycparser==3.11; python_version < \\\"3.11\\\"\",\n            \"group\": \"requirements\"\n          },\n          {\n            \"name\": \"pycparser\",\n            \"declared_constraint\": \"pycparser==3.12; python_version >= \\\"3.11\\\"\",\n            \"group\": \"requirements\"\n          },\n          {\n            \"name\": \"pytest\",\n            \"declared_constraint\": \"pytest==9.2.0\",\n            \"group\": \"requirements\"\n          },\n          {\n            \"name\": \"iniconfig\",\n            \"declared_constraint\": \"iniconfig==2.3.1\",\n            \"group\": \"requirements\"\n          },\n          {\n            \"name\": \"packaging\",\n            \"declared_constraint\": \"packaging==26.3\",\n            \"group\": \"requirements\"\n          },\n          {\n            \"name\": \"pluggy\",\n            \"declared_constraint\": \"pluggy==1.7.0\",\n            \"group\": \"requirements\"\n          },\n          {\n            \"name\": \"pygments\",\n            \"declared_constraint\": \"pygments==2.21.0\",\n            \"group\": \"requirements\"\n          },\n          {\n            \"name\": \"exceptiongroup\",\n            \"declared_constraint\": \"exceptiongroup==1.3.1; python_version < \\\"3.11\\\"\",\n            \"group\": \"requirements\"\n          },\n          {\n            \"name\": \"tomli\",\n            \"declared_constraint\": \"tomli==2.5.0; python_version < \\\"3.11\\\"\",\n            \"group\": \"requirements\"\n          },\n          {\n            \"name\": \"typing_extensions\",\n            \"declared_constraint\": \"typing_extensions==4.16.0; python_version < \\\"3.11\\\"\",\n            \"group\": \"requirements\"\n          }\n        ],\n        \"package_count\": 12,\n        \"runtime_targets\": [],\n        \"framework_candidates\": [],\n        \"orm_candidates\": [],\n        \"warnings\": []\n      }\n    ],\n    \"warnings\": [],\n    \"important_caveat\": \"Manifest versions are declarations, not verified installed, resolved or runtime versions; no vulnerability scan has run.\"\n  },\n  \"files\": [\n    {\n      \"old_path\": \"docs/DADDY_SUITE_INTEGRATION.md\",\n      \"new_path\": \"docs/DADDY_SUITE_INTEGRATION.md\",\n      \"status\": \"modified\",\n      \"hunks\": [\n        {\n          \"old_start\": 3,\n          \"old_count\": 1,\n          \"new_start\": 3,\n          \"new_count\": 1\n        }\n      ],\n      \"added_lines\": [\n        3\n      ],\n      \"deleted_lines\": [\n        3\n      ],\n      \"binary\": false\n    }\n  ],\n  \"changed_python_symbols\": [],\n  \"changed_js_ts_symbols\": [],\n  \"js_ts_import_linked_calls\": [],\n  \"possible_consumers\": [],\n  \"import_linked_calls\": [],\n  \"existing_test_candidates\": [],\n  \"reuse_candidates\": [],\n  \"module_dependency_impact\": {\n    \"changed\": [\n      \"docs/DADDY_SUITE_INTEGRATION.md\"\n    ],\n    \"unindexed_changed\": [\n      \"docs/DADDY_SUITE_INTEGRATION.md\"\n    ],\n    \"direct_consumers\": [],\n    \"transitive_consumers\": [],\n    \"max_depth\": 3,\n    \"truncated\": false,\n    \"interpretation\": \"Import-based impact hypothesis; not proof that the consumer calls or executes changed code.\"\n  },\n  \"changed_module_cycle_candidates\": [],\n  \"graph_warnings\": [],\n  \"findings\": [],\n  \"adjudication\": {\n    \"status\": \"evaluated\",\n    \"candidate_count\": 0,\n    \"unique_count\": 0,\n    \"summary\": {},\n    \"findings\": [],\n    \"merge_action\": \"none\",\n    \"limitations\": [\n      \"An independent replay artifact is not itself proof of a real production defect.\",\n      \"No model judge, agent execution, GitHub review publication, or merge blocking occurs.\",\n      \"Repeated assertions are not independent corroboration.\"\n    ]\n  },\n  \"disposition\": \"no_verified_blockers\",\n  \"limitations\": [\n    \"No automatic functional or architectural correctness guarantee.\",\n    \"Review tiers and reviewer names are planning recommendations; no external agents run.\",\n    \"Standards matches are applicability hints, not verified violations or merge gates.\",\n    \"Textual references and import-linked calls are candidates, not a proven call graph.\",\n    \"AST-identical function bodies do not prove redundant responsibilities.\",\n    \"A lack of findings is not approval or proof of defect-free code.\",\n    \"Python uses AST; JS/TS uses partial lexical import heuristics, not TypeScript compiler resolution. .NET/Java symbol analyzers remain future adapters.\",\n    \"Diffs from --diff-file are not authenticated to local repository state.\",\n    \"Module graph edges and cycles are static import candidates; no runtime or symbol-call reachability is guaranteed.\",\n    \"Standalone tsconfig/jsconfig alias paths are candidates only; inherited config, package exports and compiler module resolution remain unsupported.\"\n  ]\n}\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "/Library/Frameworks/Python.framework/Versions/3.13/bin/python3",
+      "-m",
+      "daddy_reviews.cli",
+      "evaluate",
+      "--dataset",
+      "evals/baseline.json"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 0.108,
+    "stdout": "{\n  \"format\": \"daddy-reviews-evaluation-v1\",\n  \"case_count\": 5,\n  \"metrics\": {\n    \"candidate_precision\": 1.0,\n    \"candidate_recall\": 1.0,\n    \"clean_case_false_alarm_rate\": 0.0,\n    \"clean_case_count\": 3,\n    \"block_dispositions\": 0,\n    \"true_positives\": 2,\n    \"false_positives\": 0,\n    \"false_negatives\": 0\n  },\n  \"cases\": [\n    {\n      \"id\": \"clean-function\",\n      \"expected_candidate_count\": 0,\n      \"observed_candidate_count\": 0,\n      \"true_positives\": 0,\n      \"false_positives\": 0,\n      \"false_negatives\": 0,\n      \"block_dispositions\": 0,\n      \"plan_depth\": 1,\n      \"unexpected_candidates\": [],\n      \"missed_candidates\": []\n    },\n    {\n      \"id\": \"added-silent-except\",\n      \"expected_candidate_count\": 1,\n      \"observed_candidate_count\": 1,\n      \"true_positives\": 1,\n      \"false_positives\": 0,\n      \"false_negatives\": 0,\n      \"block_dispositions\": 0,\n      \"plan_depth\": 1,\n      \"unexpected_candidates\": [],\n      \"missed_candidates\": []\n    },\n    {\n      \"id\": \"unrelated-change-no-old-warning\",\n      \"expected_candidate_count\": 0,\n      \"observed_candidate_count\": 0,\n      \"true_positives\": 0,\n      \"false_positives\": 0,\n      \"false_negatives\": 0,\n      \"block_dispositions\": 0,\n      \"plan_depth\": 1,\n      \"unexpected_candidates\": [],\n      \"missed_candidates\": []\n    },\n    {\n      \"id\": \"safe-error-raise\",\n      \"expected_candidate_count\": 0,\n      \"observed_candidate_count\": 0,\n      \"true_positives\": 0,\n      \"false_positives\": 0,\n      \"false_negatives\": 0,\n      \"block_dispositions\": 0,\n      \"plan_depth\": 2,\n      \"unexpected_candidates\": [],\n      \"missed_candidates\": []\n    },\n    {\n      \"id\": \"critical-filename-not-critical-severity\",\n      \"expected_candidate_count\": 1,\n      \"observed_candidate_count\": 1,\n      \"true_positives\": 1,\n      \"false_positives\": 0,\n      \"false_negatives\": 0,\n      \"block_dispositions\": 0,\n      \"plan_depth\": 3,\n      \"unexpected_candidates\": [],\n      \"missed_candidates\": []\n    }\n  ],\n  \"limitations\": [\n    \"These metrics score only labeled deterministic syntax candidates, not true software-defect precision, reviewer severity calibration, or overall code-review quality.\",\n    \"The golden fixture labels define the expected rule/path/line combinations, not whether the pattern is functionally harmful.\",\n    \"No project code or dependencies were executed; evaluation ran against isolated temporary source snapshots.\"\n  ]\n}\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "/Library/Frameworks/Python.framework/Versions/3.13/bin/python3",
+      "-m",
+      "daddy_reviews.cli",
+      "quality-eval",
+      "--dataset",
+      "evals/quality_synthetic.json"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 0.1,
+    "stdout": "{\n  \"format\": \"daddy-reviews-quality-result-v1\",\n  \"case_count\": 3,\n  \"metrics_by_tier\": {\n    \"all\": {\n      \"tp\": 1,\n      \"fp\": 1,\n      \"fn\": 0,\n      \"clean\": 2,\n      \"clean_flagged\": 1,\n      \"severity_correct\": 1,\n      \"precision\": 0.5,\n      \"recall\": 1.0,\n      \"f1\": 0.6667,\n      \"severity_accuracy_on_matched\": 1.0,\n      \"clean_case_false_positive_rate\": 0.5\n    },\n    \"full\": {\n      \"tp\": 1,\n      \"fp\": 0,\n      \"fn\": 0,\n      \"clean\": 0,\n      \"clean_flagged\": 0,\n      \"severity_correct\": 1,\n      \"precision\": 1.0,\n      \"recall\": 1.0,\n      \"f1\": 1.0,\n      \"severity_accuracy_on_matched\": 1.0,\n      \"clean_case_false_positive_rate\": null\n    },\n    \"lite\": {\n      \"tp\": 0,\n      \"fp\": 1,\n      \"fn\": 0,\n      \"clean\": 1,\n      \"clean_flagged\": 1,\n      \"severity_correct\": 0,\n      \"precision\": 0.0,\n      \"recall\": null,\n      \"f1\": 0.0,\n      \"severity_accuracy_on_matched\": null,\n      \"clean_case_false_positive_rate\": 1.0\n    },\n    \"trivial\": {\n      \"tp\": 0,\n      \"fp\": 0,\n      \"fn\": 0,\n      \"clean\": 1,\n      \"clean_flagged\": 0,\n      \"severity_correct\": 0,\n      \"precision\": null,\n      \"recall\": null,\n      \"f1\": null,\n      \"severity_accuracy_on_matched\": null,\n      \"clean_case_false_positive_rate\": 0.0\n    }\n  },\n  \"cases\": [\n    {\n      \"id\": \"synthetic-clean-docs\",\n      \"tier\": \"trivial\",\n      \"true_positives\": 0,\n      \"false_positives\": 0,\n      \"false_negatives\": 0,\n      \"severity_correct\": 0,\n      \"unexpected\": [],\n      \"missed\": []\n    },\n    {\n      \"id\": \"synthetic-one-confirmed-bug\",\n      \"tier\": \"full\",\n      \"true_positives\": 1,\n      \"false_positives\": 0,\n      \"false_negatives\": 0,\n      \"severity_correct\": 1,\n      \"unexpected\": [],\n      \"missed\": []\n    },\n    {\n      \"id\": \"synthetic-false-alarm\",\n      \"tier\": \"lite\",\n      \"true_positives\": 0,\n      \"false_positives\": 1,\n      \"false_negatives\": 0,\n      \"severity_correct\": 0,\n      \"unexpected\": [\n        {\n          \"path\": \"src/calc.py\",\n          \"line\": 4,\n          \"rule\": \"UNCERTAIN\"\n        }\n      ],\n      \"missed\": []\n    }\n  ],\n  \"limitations\": [\n    \"Human-verified input labels are asserted by the dataset author, not cryptographically certified.\",\n    \"Rules are compared by exact path/line/rule identity; semantic equivalents need manual annotation.\",\n    \"Synthetic fixtures are not evidence of real-world model defect-detection accuracy.\",\n    \"Small samples, especially a single clean case, cannot estimate production false-positive rates.\"\n  ]\n}\n",
+    "stderr": ""
+  }
+]

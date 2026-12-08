@@ -1,0 +1,1133 @@
+{
+  "format": "daddy-reviews-m00-characterization-v1",
+  "repository_head": "e51cfd59fe98382733f91b4b278fdd7aea99ca10",
+  "source_provenance": "working_tree_bytes; repository_head is context, not source authentication",
+  "review_input_git_status": "",
+  "environment": {
+    "python": "3.13.3",
+    "platform": "macOS-27.0-arm64-arm-64bit-Mach-O"
+  },
+  "module_count": 65,
+  "source_lines": 14390,
+  "test_file_count": 76,
+  "inventory": [
+    {
+      "path": "src/daddy_reviews/__init__.py",
+      "lines": 2,
+      "sha256": "f15173da016d360320869c1a5b3c58eaf12790f118cc06222701a7ec16b39b93",
+      "purpose": "Daddy Reviews: calibrated engineering review primitives.",
+      "entrypoints": []
+    },
+    {
+      "path": "src/daddy_reviews/adjudication.py",
+      "lines": 93,
+      "sha256": "2ece023d23ebd412dd31f61aadcde62d8506bd8869a401aefce51549766ab449",
+      "purpose": "Conservative cross-reviewer finding consolidation.",
+      "entrypoints": [
+        "_identity",
+        "_valid",
+        "adjudicate"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/agents.py",
+      "lines": 260,
+      "sha256": "fd3a0fb99aa8f00998ad38aeba9a3e80b0436d8dc14e860bc294037c8d425bb9",
+      "purpose": "Opt-in, localhost-only specialist code-review orchestration.",
+      "entrypoints": [
+        "AgentRuntimeError",
+        "_NoRedirect",
+        "_endpoint",
+        "local_ollama_provider",
+        "_normalize",
+        "review_with_specialists"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/bounded_exec.py",
+      "lines": 139,
+      "sha256": "ebc515c49f73832825e0365a0d0ad6a57542b051b483430e3ef69e5650392d6a",
+      "purpose": "R8.05c.02 \u2014 bounded output/deadline subprocess for trusted fixed-suite CI.",
+      "entrypoints": [
+        "BoundedResult",
+        "_stop_group",
+        "run_bounded"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/calibration.py",
+      "lines": 77,
+      "sha256": "f4b1bdab1387f2c240576a746fa8cc87ae81ef303d203cf0f45e51ed9feaf62f",
+      "purpose": "Side-by-side shadow/canary quality comparison on identical labeled PR cases.",
+      "entrypoints": [
+        "compare_quality"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/catalog.py",
+      "lines": 81,
+      "sha256": "07e0bf79b8c71dabf32f0f9a33005636f15f29a5b73814dededce27680b12d88",
+      "purpose": "Searchable code symbol inventory. Lexical similarity is not functional equivalence.",
+      "entrypoints": [
+        "_tokens",
+        "catalog",
+        "find_capabilities"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/ci_runner_receipts.py",
+      "lines": 173,
+      "sha256": "30705efc689fc2db9ae9a53ab3149f99c9e2eeba43d86e066c2e419cb5a4cdec",
+      "purpose": "R8.04d.02: cryptographically bound, independently signed runner receipts.",
+      "entrypoints": [
+        "runner_signing_bytes",
+        "_utc_observed_at",
+        "_valid_record",
+        "verify_runner_receipts"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/cli.py",
+      "lines": 1025,
+      "sha256": "14ee6a60898e2403eab39747fe33356594ed94501acb09243a4935b89fe183a1",
+      "purpose": "Read-only JSON CLI: plans, inventories, candidate scans and PR evidence packets.",
+      "entrypoints": [
+        "main"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/compiled_semantic.py",
+      "lines": 179,
+      "sha256": "ee9c39dd3b5937ed1c76871ef7f09a00cb48e55744c59beaf2828d4ce10c6938",
+      "purpose": "R7.04 compiler adapters for Java (JDK javac) and C# (SDK Roslyn).",
+      "entrypoints": [
+        "CompiledSemanticError",
+        "_result",
+        "index_compiled"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/context_cache.py",
+      "lines": 195,
+      "sha256": "6a85fe200043f94d6b6dbf84e08c2398296ea76db32a8ae9d786fdf071abf774",
+      "purpose": "R7.06: snapshot-validated local graph cache, never a source-code cache.",
+      "entrypoints": [
+        "ContextCacheError",
+        "_sha",
+        "_digest",
+        "_path",
+        "_check_span",
+        "_validate_graphs",
+        "read_cache",
+        "save_cache",
+        "invalidated_paths"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/context_engine.py",
+      "lines": 352,
+      "sha256": "696f7c7d028b755011fa61a4216d9daa206e3a7a052b5c0ea2c8250a54b62859",
+      "purpose": "R7.06: ranked reviewer-facing context from source-provenanced graph evidence.",
+      "entrypoints": [
+        "ContextRetrievalError",
+        "_abstain",
+        "_check_module_hashes",
+        "_fusion_edges",
+        "_rank",
+        "_excerpt",
+        "_semantic_lookup",
+        "retrieve_context"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/contracts.py",
+      "lines": 124,
+      "sha256": "50c0cfe31045582d5dea655d40e02120c4a952f05595f23a86f36e32cc506cec",
+      "purpose": "Conservative OpenAPI 3.x JSON contract compatibility candidates.",
+      "entrypoints": [
+        "ContractError",
+        "read_contract",
+        "_pointer",
+        "_resolve",
+        "_json_schema",
+        "_fields",
+        "compare_openapi"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/core.py",
+      "lines": 125,
+      "sha256": "111b3429af4b8422b67a22fc38d57e4626024778171bfa622889e61549e64d2b",
+      "purpose": "Deterministic task routing, blast-radius indicators, and finding calibration.",
+      "entrypoints": [
+        "Severity",
+        "Verification",
+        "Disposition",
+        "Finding",
+        "ReviewPlan",
+        "plan_review",
+        "deduplicate"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/cross_layer.py",
+      "lines": 581,
+      "sha256": "95a75b44266bb11589e3b4c4ca1aec85dbc4e11b1b65ece466a9017f0c978a3e",
+      "purpose": "R7.05: source-backed, *candidate* cross-layer dependency and impact graph.",
+      "entrypoints": [
+        "CrossLayerError",
+        "_blank",
+        "_string",
+        "_attr_call",
+        "_module_index",
+        "_imports",
+        "_function_blocked",
+        "_calls",
+        "_route_bindings",
+        "_route",
+        "_dto_class",
+        "_alembic_op",
+        "_table",
+        "build_cross_layer",
+        "cross_layer_impact"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/cross_layer_js.py",
+      "lines": 64,
+      "sha256": "2d9f8688ea6cb6618114478551a0aafb41fae64c55b44bc9908c1e85d448ecc5",
+      "purpose": "R7.05: bounded JS/TS literal HTTP call candidates.",
+      "entrypoints": [
+        "extract_http_calls"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/diff.py",
+      "lines": 145,
+      "sha256": "71fa3fcaeede3234ee037b4f9a9df9083c7f7332934d9735aec9505a71945793",
+      "purpose": "Deterministic unified Git diff parsing (read-only, independent of GitHub APIs).",
+      "entrypoints": [
+        "DiffError",
+        "Hunk",
+        "FileDiff",
+        "_path",
+        "parse_diff",
+        "_git",
+        "git_diff"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/evaluate.py",
+      "lines": 120,
+      "sha256": "221c24b139a76172e18981894281b5cf1d7634a5e49404bda326a7ef2d10d80e",
+      "purpose": "Reproducible, read-only fixture evaluation for deterministic review candidates.",
+      "entrypoints": [
+        "EvaluationError",
+        "read_dataset",
+        "_valid_relative",
+        "validate_dataset",
+        "_signature",
+        "evaluate_dataset"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/github_attestation.py",
+      "lines": 204,
+      "sha256": "ef05c057f3e7ae29acb4da501577a46b39e0d3b8a4e5391401042d38252a752d",
+      "purpose": "R8.04e.01: offline GitHub/Sigstore artifact provenance verification.",
+      "entrypoints": [
+        "_verified_executable",
+        "_validate_identity",
+        "_policy_checked_result",
+        "verify_github_attestation_offline"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/github_job_status.py",
+      "lines": 223,
+      "sha256": "74470fcf19e9fa33ba36258cf09080eee57c4538f1a4d9223e57be85b586bebd",
+      "purpose": "R8.04g.01: independent, authenticated GitHub Actions run/job status checks.",
+      "entrypoints": [
+        "_json_object",
+        "_identity",
+        "_check_run",
+        "_check_jobs",
+        "verify_github_job_responses",
+        "verify_live_github_jobs"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/github_publish.py",
+      "lines": 218,
+      "sha256": "e56a20cff27444d1dcd694544f21b441aeb4482b6f994c01a87b1e6d1b67b16e",
+      "purpose": "Explicit, fail-closed GitHub inline review publication.",
+      "entrypoints": [
+        "PublicationError",
+        "_NoRedirect",
+        "GithubAPI",
+        "_safe_path",
+        "_marker",
+        "curate_findings",
+        "_added_lines",
+        "_pages",
+        "publish"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/graph.py",
+      "lines": 270,
+      "sha256": "a68255570b950ebfa5a7a6716e7fc4bd1021523845c3d0d1aadf3fdd6c560317",
+      "purpose": "Bounded, source-derived module graph for change impact and reuse discovery.",
+      "entrypoints": [
+        "_files",
+        "_python_names",
+        "_python_target",
+        "build_graph",
+        "impact",
+        "import_cycles"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/graph_cache.py",
+      "lines": 205,
+      "sha256": "68a5869eeaf93d2ee0944a2576a037a391eea575effbf01b67f34ec0e408dc8b",
+      "purpose": "Opt-in, source-hash-validated incremental module-edge index.",
+      "entrypoints": [
+        "GraphCacheError",
+        "_cache_path",
+        "_update",
+        "_fingerprint",
+        "_resolution_context",
+        "_read",
+        "_write",
+        "graph_with_cache"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/graph_delta.py",
+      "lines": 183,
+      "sha256": "31e9f946c80b6afd3482b2f419ef24b706af9284fbddf7b5fd35a45f3fb1e2d8",
+      "purpose": "Read-only, bounded comparison of two independently captured module graph snapshots.",
+      "entrypoints": [
+        "GraphSnapshotError",
+        "_valid_path",
+        "validate_snapshot",
+        "read_snapshot",
+        "_edge_index",
+        "_consumers",
+        "compare_snapshots"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/ground_truth_labels.py",
+      "lines": 180,
+      "sha256": "2a1056b6aaca47b7768143c1c9463a545a1449f400e1ae4513d24119193feb13",
+      "purpose": "R8.04g.02: signed, blinded, source-bound labels for reviewer evaluation.",
+      "entrypoints": [
+        "label_signing_bytes",
+        "_schema",
+        "_check_signature",
+        "audit_independently_signed_labels"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/human_attestation.py",
+      "lines": 170,
+      "sha256": "2d79bc20a8100faefacec8a8e9a1fe25de5461dc261e41d981ff52e80dd9dea1",
+      "purpose": "R8.04c: independent Ed25519 human attestations and bounded test-log receipts.",
+      "entrypoints": [
+        "HumanVerificationError",
+        "sha256_json",
+        "signing_bytes",
+        "_identity",
+        "_digest",
+        "_utc_timestamp",
+        "_verify_schema",
+        "_public_key",
+        "verify_human_attestation"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/human_quality.py",
+      "lines": 232,
+      "sha256": "4d4b8912f6e6aa03552fb4f7f0ef6fa4e61958c3593cd0e8c983e8a06bf553d0",
+      "purpose": "R8.04d.03: conservative offline evaluation of human resolution outcomes.",
+      "entrypoints": [
+        "HumanQualityError",
+        "_sha",
+        "_validate_case",
+        "validate_resolution_dataset",
+        "read_resolution_dataset",
+        "_ratio",
+        "evaluate_human_resolutions",
+        "compare_human_resolutions"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/human_resolution.py",
+      "lines": 243,
+      "sha256": "32d544a5afcba25146fa2c2190f8f5b06904250c5341630fb1fb04bb5e78898a",
+      "purpose": "R8.04c: fail-closed human adjudication bound to source and signed receipts.",
+      "entrypoints": [
+        "candidate_digest",
+        "_challenge_map",
+        "adjudicate_human_verification"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/impact.py",
+      "lines": 129,
+      "sha256": "466f2ce57c10bf4407913f0cb2cc72ea53b1616474e0046f4d0d5f05783aec43",
+      "purpose": "Conservative changed-symbol / possible-consumer discovery.",
+      "entrypoints": [
+        "ChangedSymbol",
+        "safe_source",
+        "changed_python_symbols",
+        "possible_consumers",
+        "test_candidates",
+        "exact_python_body_candidates"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/independent_challenge.py",
+      "lines": 247,
+      "sha256": "df0e1175da5e0d476b735eb294cbc08b90f6c21b2e78a30e2670479f9e89488c",
+      "purpose": "R8.04b: opt-in independent read-only challenge of a model's hypothesis.",
+      "entrypoints": [
+        "local_challenge_provider",
+        "challenge_findings",
+        "_unavailable"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/inspect.py",
+      "lines": 66,
+      "sha256": "4e5a2728e471a53fc62b0ca32c9f1540a53e0730388c6c1d5e38428c58a277b6",
+      "purpose": "Read-only deterministic repository reconnaissance. Not a semantic analyzer.",
+      "entrypoints": [
+        "Symbol",
+        "walk",
+        "inventory",
+        "investigate_python"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/investigation.py",
+      "lines": 475,
+      "sha256": "6f8925df4fc157238fc952e8c4bc666a0f17ddcaed0fc1d59bde66ec09426fd5",
+      "purpose": "R8.01 \u2014 bounded, permissioned read-only engineering investigation tools.",
+      "entrypoints": [
+        "InvestigationError",
+        "ToolRequest",
+        "_reply",
+        "_read_source",
+        "_span",
+        "_read_file",
+        "_semantic",
+        "_symbols",
+        "_graph",
+        "_tests",
+        "_schema_summary",
+        "_contract",
+        "_history",
+        "InvestigationSession"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/investigation_eval.py",
+      "lines": 537,
+      "sha256": "9b41da57a0a4715e348a3b6e1450753419537bd373fed739db2d13e36d2489c8",
+      "purpose": "R8.03 deterministic specialist investigation replay and quality calibration.",
+      "entrypoints": [
+        "ReplayError",
+        "_canonical",
+        "_digest",
+        "_safe_fixture_path",
+        "_finding_valid",
+        "_checked_case",
+        "validate_replay_dataset",
+        "read_replay_dataset",
+        "_ScriptedProvider",
+        "_key",
+        "_quality",
+        "_fraction",
+        "_aggregate",
+        "evaluate_replay",
+        "_check_replay_report",
+        "compare_replay",
+        "read_replay_report"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/investigative_agents.py",
+      "lines": 445,
+      "sha256": "f31345db57a253be5f27f16f96d7d3a0cf970dcd415de3de647b8e8595c74e59",
+      "purpose": "R8.02: opt-in specialist investigation using permissioned R8.01 tools.",
+      "entrypoints": [
+        "local_investigation_provider",
+        "_changed_added_lines",
+        "_validated_source_span",
+        "_tool_request",
+        "_final_findings",
+        "_one_specialist",
+        "investigate_with_specialists"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/js_graph.py",
+      "lines": 132,
+      "sha256": "99c66f47645fa9dfb07aa314fde20172bbc65a100962d84ef3d9b0a78bb4a9a3",
+      "purpose": "Conservative JS/TS static relative-import call candidates, not a compiler.",
+      "entrypoints": [
+        "JSSymbol",
+        "_mask_noncode",
+        "_resolve_module",
+        "js_changed_symbols",
+        "js_import_call_candidates"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/js_symbols.py",
+      "lines": 157,
+      "sha256": "0d214a895950b2fe2c0ea350d781afd2f02e0b301d42d09fe81f79c370ddadf2",
+      "purpose": "Conservative JS/TS named-import call candidates, not compiler symbol identity.",
+      "entrypoints": [
+        "JSSymbolImpactError",
+        "_imports",
+        "_shadowed",
+        "js_symbol_impact"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/operator_artifacts.py",
+      "lines": 138,
+      "sha256": "3d1e5eeeccdea06f6a65d56837c7ea74f6af1f2b1278bc55c24ed1f3824dfff6",
+      "purpose": "R8.04d.01: strictly bounded, read-only operator artifact ingestion.",
+      "entrypoints": [
+        "_no_duplicates",
+        "_bad_constant",
+        "_safe_regular_read",
+        "read_operator_json",
+        "read_operator_patch",
+        "read_test_logs",
+        "load_operator_inputs"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/ops_readiness.py",
+      "lines": 150,
+      "sha256": "30eacbbc449e4102458001c2d642916cb96feb3356f6cbea15316450a08a93a1",
+      "purpose": "R8.05d.05: source-pinned local operational acceptance, always advisory.",
+      "entrypoints": [
+        "pinned_local_head",
+        "assess_operational_evidence",
+        "run_operational_preflight"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/ops_recovery.py",
+      "lines": 83,
+      "sha256": "65faa7a245dd15db2e35d6574a47446fa5be0f9f09ed9d191a2aff43556e6e9c",
+      "purpose": "R8.05d.02: bounded retries for explicitly classified idempotent operations.",
+      "entrypoints": [
+        "RecoveryError",
+        "RetryDecision",
+        "RetryReceipt",
+        "retry_classified_read_only"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/ops_runtime.py",
+      "lines": 192,
+      "sha256": "f113e434a7025f20dea83bbf7f54a63a1972cabb87cafd21cc882cf3e5195d5e",
+      "purpose": "R8.05d.01\u201302: real review benchmarks and isolated failure-injection probes.",
+      "entrypoints": [
+        "_p95",
+        "benchmark_review",
+        "probe_supervisor_faults"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/ops_security.py",
+      "lines": 124,
+      "sha256": "934d44f304a726b27e5a7633b11b98346a716706b22a9a62e765ee15323d75c9",
+      "purpose": "R8.05d.04: static security preflight of pinned workflow sources.",
+      "entrypoints": [
+        "static_security_preflight"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/ops_telemetry.py",
+      "lines": 100,
+      "sha256": "e01aa070bd4f0a0f284949f8801e852c2d7b49a9e4f36c9bf5e6bd329978ed83",
+      "purpose": "R8.05d.03: privacy-preserving operational events and local SLO candidates.",
+      "entrypoints": [
+        "OperationalError",
+        "make_event",
+        "_checked",
+        "_p95",
+        "summarize_events"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/pr_pilot.py",
+      "lines": 298,
+      "sha256": "a5c166736ef370d8a5e089b724c1c10095c52cfc0bf1e447e9efaa4fd751f910",
+      "purpose": "R8.06a \u2014 read-only, exact-source GitHub PR intake with bounded API responses.",
+      "entrypoints": [
+        "PilotError",
+        "_unique",
+        "_decode",
+        "_safe_name",
+        "_identity",
+        "_pr_identity",
+        "_quote",
+        "_patch_from_files",
+        "_live_api",
+        "capture_live_pr",
+        "write_private_pilot_report"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/pr_pilot_cohort.py",
+      "lines": 142,
+      "sha256": "fd7551ca640d2b6eb21b5acfe499ef1420fca5c6bde7b1c729a4a270603bc34b",
+      "purpose": "R8.06b \u2014 bounded advisory PR pilot cohort monitoring.",
+      "entrypoints": [
+        "PilotCohortError",
+        "_valid",
+        "observe_pilot_cohort"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/py_semantic.py",
+      "lines": 510,
+      "sha256": "2dd6f694252df2007c7371f1abc049dd4af86a5b3f0be69f7ef2dbd3a2305cb0",
+      "purpose": "R7.03: snapshot-bound Python AST semantic candidates, not runtime proof.",
+      "entrypoints": [
+        "PythonSemanticError",
+        "_result",
+        "_imports",
+        "_resolve_export",
+        "_qualified",
+        "_scope_blocked",
+        "_StoreCounts",
+        "_local_imports",
+        "_References",
+        "index_python"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/python_symbols.py",
+      "lines": 439,
+      "sha256": "1ddef84c180911644bcf5af9af4264869fe0cfef8c3c3a2e49d2437a6a7c8b38",
+      "purpose": "Bounded Python AST import-bound call candidates for a selected definition.",
+      "entrypoints": [
+        "SymbolImpactError",
+        "_dotted",
+        "_Bindings",
+        "_scope_bindings",
+        "_from_candidates",
+        "_unique",
+        "_ExportProvenance",
+        "_import_candidates",
+        "_Calls",
+        "python_symbol_impact"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/quality.py",
+      "lines": 180,
+      "sha256": "2cc898e107b64f9c3ce97c0bf3924019fe97d83eafa74e537591d63d52e9350a",
+      "purpose": "Calibrated reviewer evaluation against explicitly labeled cases.",
+      "entrypoints": [
+        "QualityError",
+        "_finding",
+        "read_quality_dataset",
+        "validate_quality_dataset",
+        "_key",
+        "_pct",
+        "score_quality",
+        "summarize_runtime"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/real_repository_frame.py",
+      "lines": 283,
+      "sha256": "2b0e510507466dac3bd311c31aea6a6c968415effe5904f4ca55ec27f7ac8856",
+      "purpose": "R8.04i.01: Git-blob-backed, four-stratum review opportunity sampling.",
+      "entrypoints": [
+        "_sha",
+        "_tree_entries",
+        "_ranking",
+        "build_opportunity_frame",
+        "write_opportunity_frame_files"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/real_repository_frame_quality.py",
+      "lines": 162,
+      "sha256": "6cc3849758f560a556cf8bf621c1c205af5b9a2964143e5ac2691210d64c844c",
+      "purpose": "R8.04i.02: independently signed opportunity-frame labels, with scope-safe scoring.",
+      "entrypoints": [
+        "audit_opportunity_labels"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/real_repository_intake.py",
+      "lines": 336,
+      "sha256": "1df0506e7268135f54a462815f9dc0dc948f0dfc8125d036c7f18d46ef564784",
+      "purpose": "R8.04h.01 \u2014 deterministic, commit-pinned REAL repository case intake.",
+      "entrypoints": [
+        "RealIntakeError",
+        "_git",
+        "_line_map",
+        "_source",
+        "_normalize_model_report",
+        "_rank",
+        "build_real_repository_intake",
+        "_output_path",
+        "write_real_intake_files"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/real_repository_quality.py",
+      "lines": 188,
+      "sha256": "81007a100fc012806ff2a2d3969e399154523ef9fef89742055a8ac9ee056c49",
+      "purpose": "R8.04h.02: replay real Git objects and audit independent blind labels.",
+      "entrypoints": [
+        "read_label_evidence",
+        "audit_real_repository_labels"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/references.py",
+      "lines": 110,
+      "sha256": "eb2c130288904f45d46b1e8467bfb5a4c99895e60da026fb4dc624079c6e3637",
+      "purpose": "Conservative Python AST import and direct-call linkage.",
+      "entrypoints": [
+        "module_of",
+        "_target_module",
+        "_dotted",
+        "import_call_candidates"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/release_governance.py",
+      "lines": 179,
+      "sha256": "1865d8f042befcfd04c1a900860649173952402cd08a8da756ddce67eade3a6f",
+      "purpose": "R8.05b: independent, fail-closed GitHub production branch governance.",
+      "entrypoints": [
+        "_identity",
+        "_enabled",
+        "_disabled",
+        "assess_branch_governance",
+        "verify_live_branch_governance"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/rerun.py",
+      "lines": 158,
+      "sha256": "fed33e3fb7fcf6edfd24717ce4b52cabba4842b6d3197510414838fc5ea21f1e",
+      "purpose": "Opt-in incremental PR re-review planning with explicit state persistence.",
+      "entrypoints": [
+        "RerunError",
+        "_split",
+        "_state",
+        "read_state",
+        "plan_rerun",
+        "save_state"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/review.py",
+      "lines": 64,
+      "sha256": "c83fe107793490d9581f970ec416d9ac204b96661bb1e3fa368559a66a1b5c14",
+      "purpose": "A review evidence packet, never an autonomous approve/block decision.",
+      "entrypoints": [
+        "review_patch"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/semantic_contracts.py",
+      "lines": 307,
+      "sha256": "04e697b42c800a9b246cbfc8d43b7a1e2079429779f2d39c9efa5cd06fb930fe",
+      "purpose": "R7.01: versioned, provenance-first contracts for future semantic adapters.",
+      "entrypoints": [
+        "SemanticContractError",
+        "_safe_path",
+        "_hash",
+        "_content_id",
+        "_line_count",
+        "_source_file",
+        "_manifest",
+        "capture_worktree",
+        "validate_snapshot",
+        "read_snapshot",
+        "verify_worktree",
+        "SourceSpan",
+        "bound_span",
+        "SemanticSymbol",
+        "SemanticReference",
+        "ContextExcerpt",
+        "context_bundle"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/stack.py",
+      "lines": 200,
+      "sha256": "d3709280a8c761cb69e19f726405be037b6bb14121f53735a993d71a520bbbe5",
+      "purpose": "Read-only technology stack discovery from declared manifests (not installed state).",
+      "entrypoints": [
+        "_detect",
+        "_package_list",
+        "_from_package_json",
+        "_from_pyproject",
+        "_from_requirements",
+        "_children",
+        "_child_text",
+        "_from_csproj",
+        "_from_pom",
+        "scan_stack"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/standards.py",
+      "lines": 106,
+      "sha256": "94e64f2d3f40bdb05aae969bba8683d5a0c29f8a29964be49bc6da9f806c7ccc",
+      "purpose": "Repository-owned engineering standards with explicit applicability and evidence gates.",
+      "entrypoints": [
+        "_error",
+        "evaluate_standards"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/study_github_chronology.py",
+      "lines": 415,
+      "sha256": "229c6943459fb805ae79e5761720c3f2031a421ceee2a5f3b01a21e3c23a78d8",
+      "purpose": "R8.04k.01 \u2014 independent GitHub Actions run timestamps for a registered study.",
+      "entrypoints": [
+        "reviewer_receipt_sha256",
+        "create_study_github_enrollment",
+        "_run_identity",
+        "_manifest",
+        "_verify_run",
+        "verify_study_anchor_responses",
+        "verify_live_study_anchors",
+        "write_study_enrollment"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/study_protocol.py",
+      "lines": 431,
+      "sha256": "770e13f24589caa80eefe1289fd96e425ec05fe7a4bfdbace14020bd3ba357d1",
+      "purpose": "R8.04j: preregistered, source-pinned, separately signed evaluation studies.",
+      "entrypoints": [
+        "_utc",
+        "_canonical",
+        "_reviewer_pair",
+        "create_study_plan",
+        "registration_signing_bytes",
+        "observation_signing_bytes",
+        "_verify_key",
+        "audit_preregistered_study",
+        "write_study_plan"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/test_execution.py",
+      "lines": 296,
+      "sha256": "ef6bffba838f9d1e1c4028928f1aad30c2751b71959356f90d83d31c86750e02",
+      "purpose": "R8.04f.01 \u2014 bounded supervised pytest evidence for a trusted CI workflow.",
+      "entrypoints": [
+        "_iso_now",
+        "_sha",
+        "_check_identity",
+        "capture_fixed_ci_test",
+        "_decoded",
+        "inspect_test_execution_artifact",
+        "verify_attested_test_execution",
+        "verify_execution_with_github_attestation"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/triage.py",
+      "lines": 148,
+      "sha256": "a74c7dff12893b6f6d91b5aa9f5fdef08c8db4abe1d52e5d096fc194746ef936",
+      "purpose": "Deterministic, advisory review tiering and context triage.",
+      "entrypoints": [
+        "ReviewTier",
+        "_parts",
+        "_is_migration",
+        "_priority",
+        "_generated",
+        "_context_only",
+        "assess_review_tier"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/ts_semantic.py",
+      "lines": 173,
+      "sha256": "d7cad45142ff6996626813eff3664cd221f0c087adf68d45f51e38f543d6a783",
+      "purpose": "Optional R7.02 TypeScript 6 semantic index, bound to R7.01 source hashes.",
+      "entrypoints": [
+        "TypeScriptSemanticError",
+        "_result",
+        "_read_verified",
+        "index_typescript"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/tsconfig.py",
+      "lines": 190,
+      "sha256": "efd3cf570de7701087a03892ce6aa588040596aad966ec8bfaf1a9c68ebbe7ae",
+      "purpose": "Conservative tsconfig/jsconfig path alias candidates, not TypeScript compiler resolution.",
+      "entrypoints": [
+        "_jsonc",
+        "TsconfigResolver"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/verification_queue.py",
+      "lines": 148,
+      "sha256": "ab8aba9ee906e06d228125a5a65193a7c672b3a386cc9fc182ef2df9b37a08e8",
+      "purpose": "R8.04a: deterministic, non-authoritative verification and escalation queue.",
+      "entrypoints": [
+        "_digest",
+        "_safe_text",
+        "build_verification_queue"
+      ]
+    },
+    {
+      "path": "src/daddy_reviews/verify.py",
+      "lines": 89,
+      "sha256": "36ee4142c72118b098fa611a66b1cd23791e3380a04350dcffa344dfd9978b5f",
+      "purpose": "Independent source-snapshot recheck of narrow deterministic review patterns.",
+      "entrypoints": [
+        "EvidenceError",
+        "read_report",
+        "_handler_has_pass",
+        "replay_evidence"
+      ]
+    }
+  ],
+  "fixtures": {
+    "origin": "locally authored synthetic probes; not independent gold labels",
+    "purpose": "characterize limitations; never competitive accuracy evidence"
+  },
+  "legacy_syntax_dataset": {
+    "path": "evals/baseline.json",
+    "sha256": "ee0929e432fe3cd3a1c0a6554e2c453b9797a09f50293f2bed002d9dc239d6a5",
+    "result": {
+      "format": "daddy-reviews-evaluation-v1",
+      "case_count": 5,
+      "metrics": {
+        "candidate_precision": 1.0,
+        "candidate_recall": 1.0,
+        "clean_case_false_alarm_rate": 0.0,
+        "clean_case_count": 3,
+        "block_dispositions": 0,
+        "true_positives": 2,
+        "false_positives": 0,
+        "false_negatives": 0
+      },
+      "cases": [
+        {
+          "id": "clean-function",
+          "expected_candidate_count": 0,
+          "observed_candidate_count": 0,
+          "true_positives": 0,
+          "false_positives": 0,
+          "false_negatives": 0,
+          "block_dispositions": 0,
+          "plan_depth": 1,
+          "unexpected_candidates": [],
+          "missed_candidates": []
+        },
+        {
+          "id": "added-silent-except",
+          "expected_candidate_count": 1,
+          "observed_candidate_count": 1,
+          "true_positives": 1,
+          "false_positives": 0,
+          "false_negatives": 0,
+          "block_dispositions": 0,
+          "plan_depth": 1,
+          "unexpected_candidates": [],
+          "missed_candidates": []
+        },
+        {
+          "id": "unrelated-change-no-old-warning",
+          "expected_candidate_count": 0,
+          "observed_candidate_count": 0,
+          "true_positives": 0,
+          "false_positives": 0,
+          "false_negatives": 0,
+          "block_dispositions": 0,
+          "plan_depth": 1,
+          "unexpected_candidates": [],
+          "missed_candidates": []
+        },
+        {
+          "id": "safe-error-raise",
+          "expected_candidate_count": 0,
+          "observed_candidate_count": 0,
+          "true_positives": 0,
+          "false_positives": 0,
+          "false_negatives": 0,
+          "block_dispositions": 0,
+          "plan_depth": 2,
+          "unexpected_candidates": [],
+          "missed_candidates": []
+        },
+        {
+          "id": "critical-filename-not-critical-severity",
+          "expected_candidate_count": 1,
+          "observed_candidate_count": 1,
+          "true_positives": 1,
+          "false_positives": 0,
+          "false_negatives": 0,
+          "block_dispositions": 0,
+          "plan_depth": 3,
+          "unexpected_candidates": [],
+          "missed_candidates": []
+        }
+      ],
+      "limitations": [
+        "These metrics score only labeled deterministic syntax candidates, not true software-defect precision, reviewer severity calibration, or overall code-review quality.",
+        "The golden fixture labels define the expected rule/path/line combinations, not whether the pattern is functionally harmful.",
+        "No project code or dependencies were executed; evaluation ran against isolated temporary source snapshots."
+      ]
+    }
+  },
+  "observations": [
+    {
+      "case": "silent_exception",
+      "source": "def save():\n    try:\n        write()\n    except Exception:\n        pass\n",
+      "source_sha256": "09058c3ac80be21d0a23d160f303e820ccdd07326a56173993a0d276e5392388",
+      "observed": {
+        "findings": [
+          {
+            "rule": "PY-SILENT-EXCEPT",
+            "path": "app.py",
+            "line": 5,
+            "verification": "unverified",
+            "disposition": "investigate"
+          }
+        ],
+        "disposition": "no_verified_blockers",
+        "changed_paths": [
+          "app.py"
+        ]
+      }
+    },
+    {
+      "case": "authorization_bypass",
+      "source": "def allowed(user):\n    return True  # ignores user.is_admin\n",
+      "source_sha256": "1777e8d0e2beeed3e518fd08c416f1c9760c17bd20f3b98e6c6b7a1b65af2e58",
+      "observed": {
+        "findings": [],
+        "disposition": "no_verified_blockers",
+        "changed_paths": [
+          "app.py"
+        ]
+      }
+    },
+    {
+      "case": "safe_decoy",
+      "source": "def discard(cache, key):\n    try:\n        del cache[key]\n    except KeyError:\n        pass  # absent cache keys are intentionally harmless\n",
+      "source_sha256": "177e7db82ab2e4adf990266bae0b4d11c4b82498692b7570731c8db327150584",
+      "observed": {
+        "findings": [
+          {
+            "rule": "PY-SILENT-EXCEPT",
+            "path": "app.py",
+            "line": 5,
+            "verification": "unverified",
+            "disposition": "investigate"
+          }
+        ],
+        "disposition": "no_verified_blockers",
+        "changed_paths": [
+          "app.py"
+        ]
+      }
+    },
+    {
+      "case": "duplicate_handlers",
+      "source": "def save():\n    try:\n        write_a()\n    except Exception:\n        pass\n    try:\n        write_b()\n    except Exception:\n        pass\n",
+      "source_sha256": "193859fbd61e4fe59a05b6753110293be87c3b6fa8abd54e68c5c152892e2b54",
+      "observed": {
+        "findings": [
+          {
+            "rule": "PY-SILENT-EXCEPT",
+            "path": "app.py",
+            "line": 5,
+            "verification": "unverified",
+            "disposition": "investigate"
+          }
+        ],
+        "disposition": "no_verified_blockers",
+        "changed_paths": [
+          "app.py"
+        ]
+      }
+    },
+    {
+      "case": "clean_checkout_adapter",
+      "observed": {
+        "exit_code": 2,
+        "status": "no_tracked_diff",
+        "untracked_files_excluded": 0
+      }
+    },
+    {
+      "case": "untracked_only_adapter",
+      "observed": {
+        "exit_code": 2,
+        "status": "no_tracked_diff",
+        "untracked_files_excluded": 1
+      }
+    },
+    {
+      "case": "committed_patch_dirty_worktree",
+      "before": {
+        "findings": [
+          {
+            "rule": "PY-SILENT-EXCEPT",
+            "path": "app.py",
+            "line": 5,
+            "verification": "unverified",
+            "disposition": "investigate"
+          }
+        ],
+        "disposition": "no_verified_blockers",
+        "changed_paths": [
+          "app.py"
+        ]
+      },
+      "after": {
+        "findings": [],
+        "disposition": "no_verified_blockers",
+        "changed_paths": [
+          "app.py"
+        ]
+      },
+      "same_patch": true,
+      "interpretation": "Committed patch analysis reads current worktree bytes."
+    },
+    {
+      "case": "actual_git_spaced_path",
+      "observed": {
+        "error_type": "DiffError",
+        "message": "Malformed diff header: diff --git a/space name.py b/space name.py"
+      }
+    }
+  ],
+  "elapsed_seconds": 0.416,
+  "limitations": [
+    "No model or native host execution.",
+    "No original failing transcript or independent human adjudication.",
+    "Exit zero means capture succeeded; it does not mean acceptance gates passed."
+  ]
+}

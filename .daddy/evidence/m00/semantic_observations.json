@@ -1,0 +1,58 @@
+{
+  "context_cache_destination": {
+    "context_status": "stale",
+    "destination": "openapi.json",
+    "original_openapi_version": "3.0.3",
+    "replacement_format": "daddy-reviews-context-cache-v1"
+  },
+  "crlf_source": {
+    "context_status": "stale",
+    "context_warnings": [
+      "Import graph has mismatched source hashes"
+    ],
+    "manifest_verified": true,
+    "python_status": "complete"
+  },
+  "excluded_import_target": {
+    "cache_statuses": [
+      "stored",
+      "stored"
+    ],
+    "edge_target": "build/helper.mjs",
+    "graph_validation_error": "Invalid edge, line or missing endpoint",
+    "node_paths": [
+      "caller.mjs"
+    ]
+  },
+  "impact_depth": {
+    "depth_1_transitive": [],
+    "depth_1_truncated": false,
+    "depth_2_transitive": [
+      "indirect.py"
+    ]
+  },
+  "patch_source_mismatch": {
+    "reported_changed_symbols": [
+      "working_tree_only"
+    ],
+    "symbol_in_patch": "committed_only"
+  },
+  "uncaptured_inputs": {
+    "cache_statuses": [
+      "stored",
+      "hit"
+    ],
+    "manifest_paths": [
+      "target.py"
+    ],
+    "manifest_verified": true,
+    "modified_paths": [
+      "App.csproj",
+      "app.go",
+      "go.sum",
+      "package-lock.json",
+      "package.json",
+      "tsconfig.base.json"
+    ]
+  }
+}

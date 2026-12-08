@@ -1,0 +1,45 @@
+Obtaining file:///Users/hassanali/Documents/private/daddy-reviews
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Collecting pytest
+  Downloading pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+Collecting iniconfig>=2 (from pytest)
+  Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+Collecting packaging>=24 (from pytest)
+  Using cached packaging-26.3-py3-none-any.whl.metadata (3.5 kB)
+Collecting pluggy<2,>=1.6 (from pytest)
+  Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+Collecting pygments>=2.15 (from pytest)
+  Using cached pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+Collecting cryptography<48,>=43 (from daddy-reviews==1.16.0)
+  Downloading cryptography-47.0.0-cp311-abi3-macosx_10_9_universal2.whl.metadata (4.5 kB)
+Collecting cffi>=2.0.0 (from cryptography<48,>=43->daddy-reviews==1.16.0)
+  Downloading cffi-2.1.1-cp313-cp313-macosx_11_0_arm64.whl.metadata (2.5 kB)
+Collecting pycparser (from cffi>=2.0.0->cryptography<48,>=43->daddy-reviews==1.16.0)
+  Using cached pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+Downloading pytest-9.2.0-py3-none-any.whl (411 kB)
+Downloading cryptography-47.0.0-cp311-abi3-macosx_10_9_universal2.whl (7.9 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.9/7.9 MB 2.8 MB/s eta 0:00:00
+Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+Downloading packaging-26.3-py3-none-any.whl (129 kB)
+Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+Using cached pygments-2.21.0-py3-none-any.whl (1.3 MB)
+Downloading cffi-2.1.1-cp313-cp313-macosx_11_0_arm64.whl (184 kB)
+Using cached pycparser-3.12-py3-none-any.whl (62 kB)
+Building wheels for collected packages: daddy-reviews
+  Building editable for daddy-reviews (pyproject.toml): started
+  Building editable for daddy-reviews (pyproject.toml): finished with status 'done'
+  Created wheel for daddy-reviews: filename=daddy_reviews-1.16.0-0.editable-py3-none-any.whl size=1659 sha256=d4093d73d0d10d0b061aa4b3a4efb1767121be6d8e6b9a1be39cb2f52d1b9c77
+  Stored in directory: /private/var/folders/hl/z5qpqk_d7sd8b9_0djrx51f00000gp/T/pip-ephem-wheel-cache-mmn3xii7/wheels/e9/76/5f/22f6729ca4ebd76eef085b9996d583d3a6fbb3ea79f3b2b960
+Successfully built daddy-reviews
+Installing collected packages: pygments, pycparser, pluggy, packaging, iniconfig, daddy-reviews, pytest, cffi, cryptography
+Successfully installed cffi-2.1.1 cryptography-47.0.0 daddy-reviews-1.16.0 iniconfig-2.3.1 packaging-26.3 pluggy-1.7.0 pycparser-3.12 pygments-2.21.0 pytest-9.2.0
+
+[notice] A new release of pip is available: 25.0.1 -> 26.3
+[notice] To update, run: /Users/hassanali/Documents/private/daddy-reviews/.venv/bin/python -m pip install --upgrade pip

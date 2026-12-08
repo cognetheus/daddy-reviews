@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-08",
+  "scope": "M00 observation only, not full M03 capability registry",
+  "providers": [
+    {
+      "provider": "Daddy",
+      "host": "Codex",
+      "version": "1.7.0",
+      "observed": "Skills and local manifest available; principal-engineer, context-engineering and execution-assurance read in this audit.",
+      "status": "used"
+    },
+    {
+      "provider": "Superpowers",
+      "host": "Claude cache / read in Codex",
+      "version": "7.0.2",
+      "observed": "Registered in Claude installed_plugins.json; 15 skill files; requesting-code-review and verification workflow used through actual Codex subagents.",
+      "status": "skills-used; native Claude dispatch unverified"
+    },
+    {
+      "provider": "Codex Security",
+      "host": "current session",
+      "observed": "No matching tools, skill catalog entry or provider cache in inspected Codex/Claude cache roots. User requested install earlier; no confirmed completion.",
+      "status": "unavailable-in-session"
+    },
+    {
+      "provider": "OpenAI Developers",
+      "host": "current session",
+      "observed": "No matching tools, skill catalog entry or provider cache in inspected roots. User requested install earlier; no confirmed completion.",
+      "status": "unavailable-in-session"
+    },
+    {
+      "provider": "Context7",
+      "host": "Claude",
+      "observed": "Registered in Claude installed_plugins.json and cached manifests found. No Context7 tool exposed to this Codex session. No runtime call performed.",
+      "status": "installed-metadata-only"
+    },
+    {
+      "provider": "GitHub",
+      "host": "local gh / git",
+      "version": "gh 2.100.0",
+      "observed": "gh --version passes; no GitHub connector tool exposed. Prior authorized SSH pull succeeded through github-cognetheus; authenticated gh API not tested in this slice.",
+      "status": "local-cli-available; API-unverified"
+    },
+    {
+      "provider": "Claude Code",
+      "host": "local shell",
+      "observed": "claude executable absent from PATH. Cached plugin files alone do not establish an executable host.",
+      "status": "runtime-unavailable-on-PATH"
+    },
+    {
+      "provider": "Codex",
+      "host": "current session / CLI",
+      "version": "0.174.0-alpha.17",
+      "observed": "CLI --version succeeded (PATH alias sandbox warning); two real independent audit agents executed via session collaboration tools.",
+      "status": "audit-agents-observed; native product adapter-unverified"
+    }
+  ]
+}

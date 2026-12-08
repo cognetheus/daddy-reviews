@@ -1,0 +1,33 @@
+...................................................ss.......s.s......... [  9%]
+....s.s....................................................s............ [ 19%]
+........................................................................ [ 29%]
+........................................................................ [ 39%]
+........................................................................ [ 48%]
+........................................................................ [ 58%]
+........................................................................ [ 68%]
+........................................................................ [ 78%]
+........................................................................ [ 88%]
+.....................................................sssssssssssss...... [ 97%]
+...............                                                          [100%]
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_compiled_semantic.py:72: Roslyn optional dotnet tool not built
+SKIPPED [1] tests/test_compiled_semantic.py:98: Roslyn optional dotnet tool not built
+SKIPPED [1] tests/test_compiled_semantic.py:151: Roslyn optional
+SKIPPED [1] tests/test_compiled_semantic.py:172: Roslyn optional
+SKIPPED [1] tests/test_context_engine.py:244: Optional pinned TS compiler is unavailable
+SKIPPED [1] tests/test_context_engine.py:279: Optional pinned .NET Roslyn helper is unavailable
+SKIPPED [1] tests/test_github_attestation.py:179: Interpreter installation directory is not suitable for trusted binary gate
+SKIPPED [1] tests/test_ts_semantic.py:25: Optional pinned TypeScript compiler not installed; CI installs 6.0.3
+SKIPPED [1] tests/test_ts_semantic.py:45: Optional pinned TypeScript compiler not installed; CI installs 6.0.3
+SKIPPED [1] tests/test_ts_semantic.py:57: Optional pinned TypeScript compiler not installed; CI installs 6.0.3
+SKIPPED [1] tests/test_ts_semantic.py:74: Optional pinned TypeScript compiler not installed; CI installs 6.0.3
+SKIPPED [1] tests/test_ts_semantic.py:87: Optional pinned TypeScript compiler not installed; CI installs 6.0.3
+SKIPPED [1] tests/test_ts_semantic.py:96: Optional pinned TypeScript compiler not installed; CI installs 6.0.3
+SKIPPED [1] tests/test_ts_semantic.py:104: Optional pinned TypeScript compiler not installed; CI installs 6.0.3
+SKIPPED [1] tests/test_ts_semantic.py:113: Optional pinned TypeScript compiler not installed; CI installs 6.0.3
+SKIPPED [1] tests/test_ts_semantic.py:122: Optional pinned TypeScript compiler not installed; CI installs 6.0.3
+SKIPPED [1] tests/test_ts_semantic.py:132: Optional pinned TypeScript compiler not installed; CI installs 6.0.3
+SKIPPED [1] tests/test_ts_semantic.py:150: Optional pinned TypeScript compiler not installed; CI installs 6.0.3
+SKIPPED [1] tests/test_ts_semantic.py:169: Optional pinned TypeScript compiler not installed; CI installs 6.0.3
+SKIPPED [1] tests/test_ts_semantic.py:181: Optional pinned TypeScript compiler not installed; CI installs 6.0.3
+715 passed, 20 skipped in 25.59s

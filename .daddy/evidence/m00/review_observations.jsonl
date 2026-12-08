@@ -1,0 +1,10 @@
+{"disposition": "no_verified_blockers", "findings": [], "probe": "functional_regression"}
+{"broadening_existing_pass_findings": [], "probe": "silent_handler_control", "same_scope_rule_detected": true}
+{"clean_checkout_findings": [["PY-SILENT-EXCEPT", "safe.py", 4]], "dirty_checkout_findings": [], "original_snapshot_bound": false, "probe": "pinned_patch_dirty_source", "replay": "pattern_not_present", "same_patch": true}
+{"error": "Malformed diff header: diff --git a/space name.py b/space name.py", "header": "diff --git a/space name.py b/space name.py", "probe": "tracked_filename_space"}
+{"error": "No line-grounded additions available for investigation", "probe": "deletion_only"}
+{"long_excerpt": "partial", "missing": "not_found", "probe": "tools_recoverable", "subsequent_valid_read": "complete"}
+{"accepted_citations": ["E1", "E2"], "candidate_count": 1, "challenge_eligible": 0, "challenge_status": "completed_advisory", "probe": "cross_file_queue", "provider_calls": 0, "queue_reason": "invalid_source_provenance"}
+{"challenge_status": "incomplete", "probe": "default_challenger", "provider_calls": 0, "reason": "not_independent"}
+{"disposition": "no_verified_blockers", "files": [], "probe": "empty_committed_scope", "untracked_fixture_created": true, "warnings": ["No parsed file changes; check supplied diff and revision selection"]}
+{"probe": "environment", "python": "3.13.3"}

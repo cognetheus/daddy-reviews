@@ -1,22 +1,32 @@
 # Current engineering state
-As of 2026-12-08, canonical repo cognetheus/daddy-reviews main. Pre-consolidation HEAD e68c801cbce774d29a31f4e2f50a8571bb9deed9. Verify live HEAD on resume.
-## Confirmed repository evidence
-- PR #2 native Claude reset merged (merge d99943bf0794308cd1f6d413c243632f5543244e): seven native agents and review skill prompts, documentation.
-- PR #1 shadow pilot merged by explicit instruction (merge 5aae04ed1116a2f58ef9bff01af77f05841eb29f); only nine-line fixture; no quality claim. Incremental-edge-cache branch already integrated.
-- Suite charter 999a568774eb20aee802f4dd9f39a01defba8774, router 151b98b785d306f5d4de368c729511ffbd82c5a2, AGENTS.md e68c801cbce774d29a31f4e2f50a8571bb9deed9.
-- pyproject reports Python engine 1.16.0, requires >=3.10; Claude plugin manifest 0.1.0. No Codex plugin manifest found at .codex-plugin/plugin.json on pre-consolidation main. Existing engine not removed.
+2026-12-08. Canonical repository: cognetheus/daddy-reviews, `main`. Revalidate live HEAD/status on resume.
+
+## Current checkpoint
+- M00 baseline source: `e51cfd59fe98382733f91b4b278fdd7aea99ca10`, initially clean and synchronized with origin. Pre-native parent `bb2abe5336f0055d40f06896b8e1c43ebdefe665` has identical engine files. Previous reset/pilot merge facts remain in Git history and the M00 tree.
+- [M00 audit](M00_AUDIT.md): inventory of 254 tracked paths, 65 Python modules/14,390 lines, 76 test files, seven native agent prompts; twelve prioritized observed defects/coverage gaps, reuse decisions and staged repair mapping. No production engine changes in this slice.
+- EVD-M00-001–010: [commands and artifacts](evidence/m00/README.md). Full available-environment suite: **715 passed, 20 skipped in 25.59s**, exit 0. Initial sandbox run: 711 passed/20 skipped/4 loopback permission failures, preserved separately. Optional TS/Roslyn and one binary-path check skipped; no full CI matrix claim.
+- User approved local dependencies; `.venv` has pinned pytest/cryptography and editable package. Later user authorized commands within project scope without repeated permission requests. SSH remains `github-cognetheus`, Conventional Commits, never co-author trailers; no automatic publication inferred.
+- Actual independent Codex audit agents reviewed source and reran saved probes; native Claude execution and competitor quality remain unverified. Primary harness fixes: isolate ambient Git selectors; explicitly label working-tree provenance. Source/dataset hashes independently matched baseline Git objects.
+
 ## Implementation ledger
-| Work | Disposition |
+| Task / gate | Disposition |
 |---|---|
-| Native Claude agent prompts and orchestration | implemented-unverified (M09A partial); real parallel/runtime untested |
-| Suite routing instructions | implemented-unverified (M03 partial); upstream installations and real orchestration untested |
-| Master catalog | documentation prepared; not runtime implementation |
-| M00 baseline, M01 dependency spikes, M02 contracts | not-started; prior research documented, not pinned/retested |
-| M04-M08, M09B, M10-M18 | not-started against new acceptance gates; existing legacy code inventory pending |
-| G0-G5 | not-run |
-## Blockers / unknowns
-Actual failing review transcript unavailable in this turn; exact cause unproven. Local Codex/Claude install, plugin access/authentication, private-project access and competitor licenses not confirmed. Post-merge tests, benchmark, dependency pins and runtime security bridge not run. Do not guess version/license or claim installed provider. Request only required authorization when blocked; continue safe independent work.
+| M00.1 inventory and architecture/failure audit | verified at baseline; EVD-M00-001/006–010 |
+| M00.2 available-environment baseline | verified with explicit 20 skips; EVD-M00-002–005/008; complete toolchain matrix remains unrun |
+| M00.3 original empty review reproduction | local failure mechanisms reproduced; original transcript/revision/runtime unavailable, historic cause unproven |
+| M00.4 legacy/plain/native comparisons | legacy source/dataset pinned; native/plain/comparator runs not done |
+| M00.5 split and blinded labels | not-started; public corpus provenance and authorized private cases needed |
+| M01 / M03 | next bounded R&D and full capability discovery; M00 capability observations are partial |
+| M02 | not-started; prioritize AUD-001 snapshot mixing, AUD-002 cache overwrite, AUD-003 citation contract mismatch |
+| M09A | existing seven agents and routing implemented-unverified; real host scope/parallel/challenge proof pending |
+| M04–M08, M09B, M10–M18 | existing legacy components mapped; not verified against new acceptance gates |
+| G0 | partial: inventory/tests repeatable, missing historical failure disclosed; licensed dataset and native comparisons incomplete |
+| G1–G5 | not-run; no replacement or release claim |
+
+## Observed capabilities and remaining dependencies
+Daddy 1.7.0 skills used. Superpowers 7.0.2 registered in Claude cache; relevant skills read and applied through actual Codex tools. Context7 registered/cached for Claude but no tool exposed in this session. Codex Security/OpenAI Developers not exposed or found in inspected caches. `gh` 2.100.0 and Codex CLI 0.174.0-alpha.17 available; GitHub API auth untested. `claude` absent from PATH. Java 25.0.1 synthetic index succeeded; Node22 available, TS6.0.3 package and .NET helper absent. Full manifest discovery is M03, not complete.
+
+Original failed review transcript, native host execution, licensed public benchmark pin, authorized private corpus, blinded independent labels and competitor outputs are outstanding. Continue independent work; never invent these inputs or promote synthetic scores.
+
 ## Next exact action
-M00.1: inspect current git status/HEAD, repository tree, actual src/daddy_reviews modules, tests, existing semantic adapters, scripts, agents and skills; record inventory and baseline test commands. Then M00.2 run authorized existing checks; M00.3 reproduce empty review if transcript/fixture available; M00.4 establish pinned comparisons. Do not start infrastructure rewrite.
-## Evidence log template
-EVD-ID | task | commit | date | fixture/version | command/trace | exit/result | expected | actual | artifact | limitations | status. No secrets, customer source or raw sensitive logs committed. Update STATE and TASKS after each slice.
+Use Daddy research skill for M01/R01/R12 public corpus eligibility and comparator protocol; discover M03 host/provider manifests and safe supported runtime entrypoints. Prepare M00.4–5 replayable baseline records/splits without leaking fixes to reviewers. Then M02 additive contracts and observed safety/evidence repairs, followed by M09A native proof. Do not start a graph/index rewrite.

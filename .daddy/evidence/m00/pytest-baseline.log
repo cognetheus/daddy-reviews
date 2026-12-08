@@ -1,0 +1,279 @@
+..................................F................ss.......s.s......... [  9%]
+....s.s....................................................s............ [ 19%]
+........................................................................ [ 29%]
+........................................................................ [ 39%]
+....................FF......................F........................... [ 48%]
+........................................................................ [ 58%]
+........................................................................ [ 68%]
+........................................................................ [ 78%]
+........................................................................ [ 88%]
+.....................................................sssssssssssss...... [ 97%]
+...............                                                          [100%]
+=================================== FAILURES ===================================
+___________ test_dedicated_ollama_challenge_provider_and_no_redirect ___________
+
+    def test_dedicated_ollama_challenge_provider_and_no_redirect():
+        requests = []
+    
+        class Handler(BaseHTTPRequestHandler):
+            def do_POST(self):
+                length = int(self.headers.get("Content-Length", "0"))
+                body = json.loads(self.rfile.read(length))
+                requests.append(body)
+                if body["model"] == "redirect":
+                    self.send_response(302)
+                    self.send_header("Location", "https://example.invalid/leak")
+                    self.end_headers()
+                    return
+                reply = json.dumps({
+                    "message": {"content": json.dumps({
+                        "kind": "final", "verdict": "uncertain",
+                        "reason": "Need concrete counterexample", "citations": ["E1"]})}
+                }).encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(reply)))
+                self.end_headers()
+                self.wfile.write(reply)
+    
+            def log_message(self, *args):
+                pass
+    
+>       server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_challenge_transport.py:39: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/socketserver.py:457: in __init__
+    self.server_bind()
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/http/server.py:136: in server_bind
+    socketserver.TCPServer.server_bind(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <http.server.ThreadingHTTPServer object at 0x108124ad0>
+
+    def server_bind(self):
+        """Called by constructor to bind the socket.
+    
+        May be overridden.
+    
+        """
+        if self.allow_reuse_address and hasattr(socket, "SO_REUSEADDR"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        # Since Linux 6.12.9, SO_REUSEPORT is not allowed
+        # on other address families than AF_INET/AF_INET6.
+        if (
+            self.allow_reuse_port and hasattr(socket, "SO_REUSEPORT")
+            and self.address_family in (socket.AF_INET, socket.AF_INET6)
+        ):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+>       self.socket.bind(self.server_address)
+E       PermissionError: [Errno 1] Operation not permitted
+
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/socketserver.py:478: PermissionError
+_____ test_real_local_ollama_wire_protocol_no_redirect_or_remote_endpoint ______
+
+tmp_path = PosixPath('/private/var/folders/hl/z5qpqk_d7sd8b9_0djrx51f00000gp/T/pytest-of-hassanali/pytest-19/test_real_local_ollama_wire_pr0')
+
+    def test_real_local_ollama_wire_protocol_no_redirect_or_remote_endpoint(tmp_path):
+        requests = []
+        class Handler(BaseHTTPRequestHandler):
+            def do_POST(self):
+                size = int(self.headers.get("Content-Length","0"))
+                body = json.loads(self.rfile.read(size))
+                requests.append(body)
+                if body["model"] == "redirect":
+                    self.send_response(302)
+                    self.send_header("Location", "https://example.invalid/receive")
+                    self.end_headers()
+                    return
+                payload = json.dumps({
+                    "message": {"content": json.dumps({"kind":"final","findings":[]})},
+                    "prompt_eval_count": 27, "eval_count": 11,
+                }).encode()
+                self.send_response(200)
+                self.send_header("Content-Type","application/json")
+                self.send_header("Content-Length",str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+            def log_message(self,*args): pass
+>       server = ThreadingHTTPServer(("127.0.0.1",0),Handler)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_investigative_agents.py:294: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/socketserver.py:457: in __init__
+    self.server_bind()
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/http/server.py:136: in server_bind
+    socketserver.TCPServer.server_bind(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <http.server.ThreadingHTTPServer object at 0x108bf39d0>
+
+    def server_bind(self):
+        """Called by constructor to bind the socket.
+    
+        May be overridden.
+    
+        """
+        if self.allow_reuse_address and hasattr(socket, "SO_REUSEADDR"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        # Since Linux 6.12.9, SO_REUSEPORT is not allowed
+        # on other address families than AF_INET/AF_INET6.
+        if (
+            self.allow_reuse_port and hasattr(socket, "SO_REUSEPORT")
+            and self.address_family in (socket.AF_INET, socket.AF_INET6)
+        ):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+>       self.socket.bind(self.server_address)
+E       PermissionError: [Errno 1] Operation not permitted
+
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/socketserver.py:478: PermissionError
+_________ test_cli_local_model_two_turn_investigation_and_permissions __________
+
+tmp_path = PosixPath('/private/var/folders/hl/z5qpqk_d7sd8b9_0djrx51f00000gp/T/pytest-of-hassanali/pytest-19/test_cli_local_model_two_turn_0')
+capsys = <_pytest.capture.CaptureFixture object at 0x1092cc350>
+
+    def test_cli_local_model_two_turn_investigation_and_permissions(tmp_path, capsys):
+        from daddy_reviews.cli import main
+    
+        seed(tmp_path)
+        patch_file = tmp_path / "incoming.diff"
+        patch_file.write_text(PATCH, encoding="utf-8")
+        incoming = []
+        class Handler(BaseHTTPRequestHandler):
+            def do_POST(self):
+                size = int(self.headers.get("Content-Length", "0"))
+                req = json.loads(self.rfile.read(size))
+                incoming.append(req)
+                if len(req["messages"]) == 2:
+                    parsed = read_call()
+                else:
+                    tool_message = json.loads(req["messages"][-1]["content"])
+                    assert tool_message["host_evidence_ids"]["E1"]["path"] == "src/auth.py"
+                    parsed = {"kind": "final", "findings": [finding()]}
+                response = json.dumps({"message": {"content": json.dumps(parsed)}}).encode()
+                self.send_response(200)
+                self.send_header("Content-Type","application/json")
+                self.send_header("Content-Length",str(len(response)))
+                self.end_headers()
+                self.wfile.write(response)
+            def log_message(self,*args): pass
+    
+>       server = ThreadingHTTPServer(("127.0.0.1",0),Handler)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_investigative_agents.py:343: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/socketserver.py:457: in __init__
+    self.server_bind()
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/http/server.py:136: in server_bind
+    socketserver.TCPServer.server_bind(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <http.server.ThreadingHTTPServer object at 0x108bf3c50>
+
+    def server_bind(self):
+        """Called by constructor to bind the socket.
+    
+        May be overridden.
+    
+        """
+        if self.allow_reuse_address and hasattr(socket, "SO_REUSEADDR"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        # Since Linux 6.12.9, SO_REUSEPORT is not allowed
+        # on other address families than AF_INET/AF_INET6.
+        if (
+            self.allow_reuse_port and hasattr(socket, "SO_REUSEPORT")
+            and self.address_family in (socket.AF_INET, socket.AF_INET6)
+        ):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+>       self.socket.bind(self.server_address)
+E       PermissionError: [Errno 1] Operation not permitted
+
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/socketserver.py:478: PermissionError
+_______________ test_ollama_wire_protocol_and_redirect_rejection _______________
+
+    def test_ollama_wire_protocol_and_redirect_rejection():
+        requests = []
+    
+        class Handler(BaseHTTPRequestHandler):
+            def do_POST(self):
+                size = int(self.headers.get("Content-Length", "0"))
+                body = json.loads(self.rfile.read(size))
+                requests.append((self.path, body))
+                if body["model"] == "redirect":
+                    self.send_response(302)
+                    self.send_header("Location", "https://example.com")
+                    self.end_headers()
+                    return
+                payload = json.dumps({
+                    "message": {"content": json.dumps({"findings": []})}
+                }).encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+    
+            def log_message(self, *args):
+                pass
+    
+>       server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_ollama_transport.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/socketserver.py:457: in __init__
+    self.server_bind()
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/http/server.py:136: in server_bind
+    socketserver.TCPServer.server_bind(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <http.server.ThreadingHTTPServer object at 0x1081003e0>
+
+    def server_bind(self):
+        """Called by constructor to bind the socket.
+    
+        May be overridden.
+    
+        """
+        if self.allow_reuse_address and hasattr(socket, "SO_REUSEADDR"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        # Since Linux 6.12.9, SO_REUSEPORT is not allowed
+        # on other address families than AF_INET/AF_INET6.
+        if (
+            self.allow_reuse_port and hasattr(socket, "SO_REUSEPORT")
+            and self.address_family in (socket.AF_INET, socket.AF_INET6)
+        ):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
+>       self.socket.bind(self.server_address)
+E       PermissionError: [Errno 1] Operation not permitted
+
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/socketserver.py:478: PermissionError
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_compiled_semantic.py:72: Roslyn optional dotnet tool not built
+SKIPPED [1] tests/test_compiled_semantic.py:98: Roslyn optional dotnet tool not built
+SKIPPED [1] tests/test_compiled_semantic.py:151: Roslyn optional
+SKIPPED [1] tests/test_compiled_semantic.py:172: Roslyn optional
+SKIPPED [1] tests/test_context_engine.py:244: Optional pinned TS compiler is unavailable
+SKIPPED [1] tests/test_context_engine.py:279: Optional pinned .NET Roslyn helper is unavailable
+SKIPPED [1] tests/test_github_attestation.py:179: Interpreter installation directory is not suitable for trusted binary gate
+SKIPPED [1] tests/test_ts_semantic.py:25: Optional pinned TypeScript compiler not installed; CI installs 6.0.3
+SKIPPED [1] tests/test_ts_semantic.py:45: Optional pinned TypeScript compiler not installed; CI installs 6.0.3
+SKIPPED [1] tests/test_ts_semantic.py:57: Optional pinned TypeScript compiler not installed; CI installs 6.0.3
+SKIPPED [1] tests/test_ts_semantic.py:74: Optional pinned TypeScript compiler not installed; CI installs 6.0.3
+SKIPPED [1] tests/test_ts_semantic.py:87: Optional pinned TypeScript compiler not installed; CI installs 6.0.3
+SKIPPED [1] tests/test_ts_semantic.py:96: Optional pinned TypeScript compiler not installed; CI installs 6.0.3
+SKIPPED [1] tests/test_ts_semantic.py:104: Optional pinned TypeScript compiler not installed; CI installs 6.0.3
+SKIPPED [1] tests/test_ts_semantic.py:113: Optional pinned TypeScript compiler not installed; CI installs 6.0.3
+SKIPPED [1] tests/test_ts_semantic.py:122: Optional pinned TypeScript compiler not installed; CI installs 6.0.3
+SKIPPED [1] tests/test_ts_semantic.py:132: Optional pinned TypeScript compiler not installed; CI installs 6.0.3
+SKIPPED [1] tests/test_ts_semantic.py:150: Optional pinned TypeScript compiler not installed; CI installs 6.0.3
+SKIPPED [1] tests/test_ts_semantic.py:169: Optional pinned TypeScript compiler not installed; CI installs 6.0.3
+SKIPPED [1] tests/test_ts_semantic.py:181: Optional pinned TypeScript compiler not installed; CI installs 6.0.3
+FAILED tests/test_challenge_transport.py::test_dedicated_ollama_challenge_provider_and_no_redirect
+FAILED tests/test_investigative_agents.py::test_real_local_ollama_wire_protocol_no_redirect_or_remote_endpoint
+FAILED tests/test_investigative_agents.py::test_cli_local_model_two_turn_investigation_and_permissions
+FAILED tests/test_ollama_transport.py::test_ollama_wire_protocol_and_redirect_rejection
+4 failed, 711 passed, 20 skipped in 27.31s

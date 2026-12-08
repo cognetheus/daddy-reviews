@@ -1,0 +1,9 @@
+cffi==2.1.1
+cryptography==47.0.0
+-e git+https://github.com/cognetheus/daddy-reviews.git@e51cfd59fe98382733f91b4b278fdd7aea99ca10#egg=daddy_reviews
+iniconfig==2.3.1
+packaging==26.3
+pluggy==1.7.0
+pycparser==3.12
+Pygments==2.21.0
+pytest==9.2.0

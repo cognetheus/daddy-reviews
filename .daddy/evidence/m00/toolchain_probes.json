@@ -1,0 +1,118 @@
+[
+  {
+    "probe": "java_synthetic_caller",
+    "elapsed_seconds": 0.493,
+    "result": {
+      "format": "daddy-reviews-compiled-semantic-v1",
+      "language": "java",
+      "status": "complete",
+      "snapshot_id": "d97bac51c9210f81e5839729b5ad32c51ff46c1ffd00a8308dba6f740c819f5e",
+      "compiler_version": "25",
+      "definition": {
+        "snapshot_id": "d97bac51c9210f81e5839729b5ad32c51ff46c1ffd00a8308dba6f740c819f5e",
+        "path": "Service.java",
+        "source_sha256": "474794dd3696869a71229978b348a028767e0556ec0176c26fead7bae039cbaf",
+        "start_line": 1,
+        "end_line": 1,
+        "origin": "compiler",
+        "certainty": "resolved"
+      },
+      "references": [
+        {
+          "target_name": "Service.total",
+          "relationship": "method_call",
+          "location": {
+            "snapshot_id": "d97bac51c9210f81e5839729b5ad32c51ff46c1ffd00a8308dba6f740c819f5e",
+            "path": "Caller.java",
+            "source_sha256": "62ba093d13391d37043c3506919a9548781b57e5b897d7f68139ec175f8bc10c",
+            "start_line": 1,
+            "end_line": 1,
+            "origin": "compiler",
+            "certainty": "resolved"
+          },
+          "target_location": {
+            "snapshot_id": "d97bac51c9210f81e5839729b5ad32c51ff46c1ffd00a8308dba6f740c819f5e",
+            "path": "Service.java",
+            "source_sha256": "474794dd3696869a71229978b348a028767e0556ec0176c26fead7bae039cbaf",
+            "start_line": 1,
+            "end_line": 1,
+            "origin": "compiler",
+            "certainty": "resolved"
+          }
+        }
+      ],
+      "context_bundle": {
+        "format": "daddy-reviews-context-bundle-v1",
+        "snapshot_id": "d97bac51c9210f81e5839729b5ad32c51ff46c1ffd00a8308dba6f740c819f5e",
+        "symbols": [
+          {
+            "name": "Service.total",
+            "kind": "compiled_declaration",
+            "location": {
+              "snapshot_id": "d97bac51c9210f81e5839729b5ad32c51ff46c1ffd00a8308dba6f740c819f5e",
+              "path": "Service.java",
+              "source_sha256": "474794dd3696869a71229978b348a028767e0556ec0176c26fead7bae039cbaf",
+              "start_line": 1,
+              "end_line": 1,
+              "origin": "compiler",
+              "certainty": "resolved"
+            }
+          }
+        ],
+        "references": [
+          {
+            "target_name": "Service.total",
+            "relationship": "method_call",
+            "location": {
+              "snapshot_id": "d97bac51c9210f81e5839729b5ad32c51ff46c1ffd00a8308dba6f740c819f5e",
+              "path": "Caller.java",
+              "source_sha256": "62ba093d13391d37043c3506919a9548781b57e5b897d7f68139ec175f8bc10c",
+              "start_line": 1,
+              "end_line": 1,
+              "origin": "compiler",
+              "certainty": "resolved"
+            },
+            "target_location": {
+              "snapshot_id": "d97bac51c9210f81e5839729b5ad32c51ff46c1ffd00a8308dba6f740c819f5e",
+              "path": "Service.java",
+              "source_sha256": "474794dd3696869a71229978b348a028767e0556ec0176c26fead7bae039cbaf",
+              "start_line": 1,
+              "end_line": 1,
+              "origin": "compiler",
+              "certainty": "resolved"
+            }
+          }
+        ],
+        "excerpts": [],
+        "verified_runtime_calls": false,
+        "limitations": [
+          "Provenance asserts captured source bytes, not actual runtime reachability.",
+          "R7.01 contracts only; compiler and language-server adapters follow in R7.02\u2013R7.04."
+        ]
+      },
+      "warnings": [],
+      "runtime_calls_proven": false,
+      "limitations": [
+        "Static compiler symbol identity does not establish runtime reachability.",
+        "Standalone snapshot compilation omits full Maven/Gradle/MSBuild project context.",
+        "Unresolved dependencies and compiler errors cause partial coverage, not clean approval."
+      ]
+    }
+  },
+  {
+    "probe": "typescript_without_optional_compiler",
+    "result": {
+      "format": "daddy-reviews-typescript-semantic-v1",
+      "status": "unavailable",
+      "snapshot_id": "48702a6377be77f6cf2c2820a21c6f8935c1bbfcd41ff158894c85b25f7500b9",
+      "compiler_version": null,
+      "definition": null,
+      "references": [],
+      "context_bundle": null,
+      "warnings": [
+        "Optional TypeScript 6.0.3/Node indexer is not installed"
+      ],
+      "runtime_calls_proven": false
+    }
+  }
+]
