@@ -66,10 +66,14 @@ def test_alias_config_change_invalidates_without_source_change(tmp_path):
 def test_invalid_cache_and_malicious_snapshot_rebuild(tmp_path):
     root, cache = _fixture(tmp_path)
     graph_with_cache(root, cache)
+    original = cache.read_bytes()
     cache.write_text('{broken')
     graph, status = graph_with_cache(root, cache)
-    assert status['status'] == 'stored'
+    assert status['status'] == 'write_failed'
     assert graph['nodes']
+    assert cache.read_text() == '{broken'
+    # Recognizable cache envelopes can still be rebuilt after payload damage.
+    cache.write_bytes(original)
     payload = json.loads(cache.read_text())
     payload['graph']['nodes'][0]['path'] = '../escape.py'
     cache.write_text(json.dumps(payload))

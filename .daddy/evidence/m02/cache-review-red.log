@@ -1,0 +1,271 @@
+FFFF..FF                                                                 [100%]
+=================================== FAILURES ===================================
+_ test_format_marker_alone_does_not_authorize_replacement[graph-write_failed] __
+
+kind = 'graph', denied = 'write_failed'
+root = PosixPath('/private/var/folders/hl/z5qpqk_d7sd8b9_0djrx51f00000gp/T/pytest-of-hassanali/pytest-1/test_format_marker_alone_does_0')
+
+    @pytest.mark.parametrize("kind,denied", [("graph", "write_failed"), ("context", "not_stored")])
+    def test_format_marker_alone_does_not_authorize_replacement(kind, denied, root):
+        path = root / "cache.json"
+        assert run_cache(kind, root, path) == "stored"
+        value = {"format": json.loads(path.read_text())["format"], "note": "user data"}
+        contents = json.dumps(value)
+        path.write_text(contents)
+>       assert run_cache(kind, root, path) == denied
+E       AssertionError: assert 'stored' == 'write_failed'
+E         
+E         - write_failed
+E         + stored
+
+tests/test_cache_destinations.py:122: AssertionError
+_ test_format_marker_alone_does_not_authorize_replacement[context-not_stored] __
+
+kind = 'context', denied = 'not_stored'
+root = PosixPath('/private/var/folders/hl/z5qpqk_d7sd8b9_0djrx51f00000gp/T/pytest-of-hassanali/pytest-1/test_format_marker_alone_does_1')
+
+    @pytest.mark.parametrize("kind,denied", [("graph", "write_failed"), ("context", "not_stored")])
+    def test_format_marker_alone_does_not_authorize_replacement(kind, denied, root):
+        path = root / "cache.json"
+        assert run_cache(kind, root, path) == "stored"
+        value = {"format": json.loads(path.read_text())["format"], "note": "user data"}
+        contents = json.dumps(value)
+        path.write_text(contents)
+>       assert run_cache(kind, root, path) == denied
+E       AssertionError: assert 'stored' == 'not_stored'
+E         
+E         - not_stored
+E         ? ----
+E         + stored
+
+tests/test_cache_destinations.py:122: AssertionError
+_______ test_special_file_cache_never_blocks_reader[graph-write_failed] ________
+
+kind = 'graph', denied = 'write_failed'
+root = PosixPath('/private/var/folders/hl/z5qpqk_d7sd8b9_0djrx51f00000gp/T/pytest-of-hassanali/pytest-1/test_special_file_cache_never_0')
+
+    @pytest.mark.skipif(not hasattr(os, "mkfifo"), reason="FIFO is POSIX-only")
+    @pytest.mark.parametrize("kind,denied", [("graph", "write_failed"), ("context", "not_stored")])
+    def test_special_file_cache_never_blocks_reader(kind, denied, root):
+        path = root / "cache.json"
+        os.mkfifo(path)
+        # A deadline keeps this regression bounded even if the reader blocks.
+        program = """
+    from pathlib import Path
+    import sys
+    from daddy_reviews.context_engine import retrieve_context
+    from daddy_reviews.graph_cache import graph_with_cache
+    root, path = Path(sys.argv[2]), Path(sys.argv[3])
+    if sys.argv[1] == 'graph':
+        graph, cache = graph_with_cache(root, path)
+        assert graph['nodes']
+    else:
+        result = retrieve_context(root, ['app.py'], cache_file=path)
+        assert result['status'] == 'complete'
+        cache = result['cache']
+    print(cache['status'])
+    """
+>       result = subprocess.run([sys.executable, "-c", program, kind, str(root), str(path)],
+                                capture_output=True, text=True, timeout=3)
+
+tests/test_cache_destinations.py:147: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/subprocess.py:556: in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/subprocess.py:1222: in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/subprocess.py:2126: in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Popen: returncode: -9 args: ['/Users/hassanali/Documents/private/daddy-revi...>
+endtime = 5184.616708, orig_timeout = 3, stdout_seq = [], stderr_seq = []
+skip_check_and_raise = False
+
+    def _check_timeout(self, endtime, orig_timeout, stdout_seq, stderr_seq,
+                       skip_check_and_raise=False):
+        """Convenience for checking if a timeout has expired."""
+        if endtime is None:
+            return
+        if skip_check_and_raise or _time() > endtime:
+>           raise TimeoutExpired(
+                    self.args, orig_timeout,
+                    output=b''.join(stdout_seq) if stdout_seq else None,
+                    stderr=b''.join(stderr_seq) if stderr_seq else None)
+E           subprocess.TimeoutExpired: Command '['/Users/hassanali/Documents/private/daddy-reviews/.venv/bin/python', '-c', "\nfrom pathlib import Path\nimport sys\nfrom daddy_reviews.context_engine import retrieve_context\nfrom daddy_reviews.graph_cache import graph_with_cache\nroot, path = Path(sys.argv[2]), Path(sys.argv[3])\nif sys.argv[1] == 'graph':\n    graph, cache = graph_with_cache(root, path)\n    assert graph['nodes']\nelse:\n    result = retrieve_context(root, ['app.py'], cache_file=path)\n    assert result['status'] == 'complete'\n    cache = result['cache']\nprint(cache['status'])\n", 'graph', '/private/var/folders/hl/z5qpqk_d7sd8b9_0djrx51f00000gp/T/pytest-of-hassanali/pytest-1/test_special_file_cache_never_0', '/private/var/folders/hl/z5qpqk_d7sd8b9_0djrx51f00000gp/T/pytest-of-hassanali/pytest-1/test_special_file_cache_never_0/cache.json']' timed out after 3 seconds
+
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/subprocess.py:1266: TimeoutExpired
+_______ test_special_file_cache_never_blocks_reader[context-not_stored] ________
+
+kind = 'context', denied = 'not_stored'
+root = PosixPath('/private/var/folders/hl/z5qpqk_d7sd8b9_0djrx51f00000gp/T/pytest-of-hassanali/pytest-1/test_special_file_cache_never_1')
+
+    @pytest.mark.skipif(not hasattr(os, "mkfifo"), reason="FIFO is POSIX-only")
+    @pytest.mark.parametrize("kind,denied", [("graph", "write_failed"), ("context", "not_stored")])
+    def test_special_file_cache_never_blocks_reader(kind, denied, root):
+        path = root / "cache.json"
+        os.mkfifo(path)
+        # A deadline keeps this regression bounded even if the reader blocks.
+        program = """
+    from pathlib import Path
+    import sys
+    from daddy_reviews.context_engine import retrieve_context
+    from daddy_reviews.graph_cache import graph_with_cache
+    root, path = Path(sys.argv[2]), Path(sys.argv[3])
+    if sys.argv[1] == 'graph':
+        graph, cache = graph_with_cache(root, path)
+        assert graph['nodes']
+    else:
+        result = retrieve_context(root, ['app.py'], cache_file=path)
+        assert result['status'] == 'complete'
+        cache = result['cache']
+    print(cache['status'])
+    """
+>       result = subprocess.run([sys.executable, "-c", program, kind, str(root), str(path)],
+                                capture_output=True, text=True, timeout=3)
+
+tests/test_cache_destinations.py:147: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/subprocess.py:556: in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/subprocess.py:1222: in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/subprocess.py:2126: in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Popen: returncode: -9 args: ['/Users/hassanali/Documents/private/daddy-revi...>
+endtime = 5187.660972583, orig_timeout = 3, stdout_seq = [], stderr_seq = []
+skip_check_and_raise = False
+
+    def _check_timeout(self, endtime, orig_timeout, stdout_seq, stderr_seq,
+                       skip_check_and_raise=False):
+        """Convenience for checking if a timeout has expired."""
+        if endtime is None:
+            return
+        if skip_check_and_raise or _time() > endtime:
+>           raise TimeoutExpired(
+                    self.args, orig_timeout,
+                    output=b''.join(stdout_seq) if stdout_seq else None,
+                    stderr=b''.join(stderr_seq) if stderr_seq else None)
+E           subprocess.TimeoutExpired: Command '['/Users/hassanali/Documents/private/daddy-reviews/.venv/bin/python', '-c', "\nfrom pathlib import Path\nimport sys\nfrom daddy_reviews.context_engine import retrieve_context\nfrom daddy_reviews.graph_cache import graph_with_cache\nroot, path = Path(sys.argv[2]), Path(sys.argv[3])\nif sys.argv[1] == 'graph':\n    graph, cache = graph_with_cache(root, path)\n    assert graph['nodes']\nelse:\n    result = retrieve_context(root, ['app.py'], cache_file=path)\n    assert result['status'] == 'complete'\n    cache = result['cache']\nprint(cache['status'])\n", 'context', '/private/var/folders/hl/z5qpqk_d7sd8b9_0djrx51f00000gp/T/pytest-of-hassanali/pytest-1/test_special_file_cache_never_1', '/private/var/folders/hl/z5qpqk_d7sd8b9_0djrx51f00000gp/T/pytest-of-hassanali/pytest-1/test_special_file_cache_never_1/cache.json']' timed out after 3 seconds
+
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/subprocess.py:1266: TimeoutExpired
+______________ test_cache_write_on_platform_without_fchmod[graph] ______________
+
+kind = 'graph'
+root = PosixPath('/private/var/folders/hl/z5qpqk_d7sd8b9_0djrx51f00000gp/T/pytest-of-hassanali/pytest-1/test_cache_write_on_platform_w0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1063916d0>
+
+    @pytest.mark.parametrize("kind", ["graph", "context"])
+    def test_cache_write_on_platform_without_fchmod(kind, root, monkeypatch):
+        monkeypatch.delattr(os, "fchmod", raising=False)
+>       assert run_cache(kind, root, root / "cache.json") == "stored"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_cache_destinations.py:172: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_cache_destinations.py:16: in run_cache
+    graph, cache = graph_with_cache(root, path)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/daddy_reviews/graph_cache.py:195: in graph_with_cache
+    _write(cache, fingerprint, context, graph)
+src/daddy_reviews/graph_cache.py:165: in _write
+    atomic_write_cache(path, encoded, format_name=FORMAT, max_bytes=MAX_SNAPSHOT_BYTES,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/private/var/folders/hl/z5qpqk_d7sd8b9_0djrx51f00000gp/T/pytest-of-hassanali/pytest-1/test_cache_write_on_platform_w0/cache.json')
+contents = b'{"format":"daddy-reviews-graph-cache-v2","fingerprint":"8ecebbabef79af29e29613d59df2847318c0b17b78f46aa3bd832f756b97...ness impact.","Python ambiguous module names are intentionally not resolved. Missing edges do not prove isolation."]}}'
+format_name = 'daddy-reviews-graph-cache-v2', max_bytes = 32000000
+previous_formats = ('daddy-reviews-graph-cache-v1',)
+
+    def atomic_write_cache(path: Path, contents: bytes, *, format_name: str, max_bytes: int,
+                           previous_formats: tuple[str, ...] = ()) -> None:
+        """Create without clobbering, or atomically refresh a recognized stable cache.
+    
+        Unrecognizable corruption is preserved. The caller can recompute from source
+        and report that persistence was unavailable, rather than guessing ownership.
+        """
+        if is_project_config(path):
+            raise CacheWriteError("Project configuration cannot be used as cache output")
+        if len(contents) > max_bytes:
+            raise CacheWriteError("Cache output exceeds its persistence budget")
+        if not path.parent.is_dir() or path.parent.is_symlink():
+            raise CacheWriteError("Cache parent must be an existing non-symlinked directory")
+        formats = frozenset((format_name, *previous_formats))
+        before = _stamp(path, formats, max_bytes)
+        temporary = None
+        try:
+            fd, name = tempfile.mkstemp(prefix=".daddy-cache-", suffix=".tmp", dir=path.parent)
+            temporary = Path(name)
+            with os.fdopen(fd, "wb") as stream:
+>               os.fchmod(stream.fileno(), 0o600)
+                ^^^^^^^^^
+E               AttributeError: module 'os' has no attribute 'fchmod'. Did you mean: 'chmod'?
+
+src/daddy_reviews/cache_io.py:78: AttributeError
+_____________ test_cache_write_on_platform_without_fchmod[context] _____________
+
+kind = 'context'
+root = PosixPath('/private/var/folders/hl/z5qpqk_d7sd8b9_0djrx51f00000gp/T/pytest-of-hassanali/pytest-1/test_cache_write_on_platform_w1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10661d8c0>
+
+    @pytest.mark.parametrize("kind", ["graph", "context"])
+    def test_cache_write_on_platform_without_fchmod(kind, root, monkeypatch):
+        monkeypatch.delattr(os, "fchmod", raising=False)
+>       assert run_cache(kind, root, root / "cache.json") == "stored"
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_cache_destinations.py:172: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_cache_destinations.py:19: in run_cache
+    result = retrieve_context(root, ["app.py"], cache_file=path)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/daddy_reviews/context_engine.py:265: in retrieve_context
+    save_cache(cache_file, root, manifest, cross, module)
+src/daddy_reviews/context_cache.py:152: in save_cache
+    atomic_write_cache(path, encoded, format_name=FORMAT, max_bytes=MAX_CACHE_BYTES)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/private/var/folders/hl/z5qpqk_d7sd8b9_0djrx51f00000gp/T/pytest-of-hassanali/pytest-1/test_cache_write_on_platform_w1/cache.json')
+contents = b'{"format":"daddy-reviews-context-cache-v1","root":"/private/var/folders/hl/z5qpqk_d7sd8b9_0djrx51f00000gp/T/pytest-o...ssing edges do not prove isolation."]},"integrity":"d2158a3ccbd91dd83f92c0a6993f89ef3e65fbe127b403a48616672d91330fb6"}'
+format_name = 'daddy-reviews-context-cache-v1', max_bytes = 12000000
+previous_formats = ()
+
+    def atomic_write_cache(path: Path, contents: bytes, *, format_name: str, max_bytes: int,
+                           previous_formats: tuple[str, ...] = ()) -> None:
+        """Create without clobbering, or atomically refresh a recognized stable cache.
+    
+        Unrecognizable corruption is preserved. The caller can recompute from source
+        and report that persistence was unavailable, rather than guessing ownership.
+        """
+        if is_project_config(path):
+            raise CacheWriteError("Project configuration cannot be used as cache output")
+        if len(contents) > max_bytes:
+            raise CacheWriteError("Cache output exceeds its persistence budget")
+        if not path.parent.is_dir() or path.parent.is_symlink():
+            raise CacheWriteError("Cache parent must be an existing non-symlinked directory")
+        formats = frozenset((format_name, *previous_formats))
+        before = _stamp(path, formats, max_bytes)
+        temporary = None
+        try:
+            fd, name = tempfile.mkstemp(prefix=".daddy-cache-", suffix=".tmp", dir=path.parent)
+            temporary = Path(name)
+            with os.fdopen(fd, "wb") as stream:
+>               os.fchmod(stream.fileno(), 0o600)
+                ^^^^^^^^^
+E               AttributeError: module 'os' has no attribute 'fchmod'. Did you mean: 'chmod'?
+
+src/daddy_reviews/cache_io.py:78: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_cache_destinations.py::test_format_marker_alone_does_not_authorize_replacement[graph-write_failed]
+FAILED tests/test_cache_destinations.py::test_format_marker_alone_does_not_authorize_replacement[context-not_stored]
+FAILED tests/test_cache_destinations.py::test_special_file_cache_never_blocks_reader[graph-write_failed]
+FAILED tests/test_cache_destinations.py::test_special_file_cache_never_blocks_reader[context-not_stored]
+FAILED tests/test_cache_destinations.py::test_cache_write_on_platform_without_fchmod[graph]
+FAILED tests/test_cache_destinations.py::test_cache_write_on_platform_without_fchmod[context]
+6 failed, 2 passed, 18 deselected in 6.15s

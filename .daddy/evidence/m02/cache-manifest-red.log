@@ -1,0 +1,60 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+__ test_project_manifest_name_never_becomes_cache_output[graph-write_failed] ___
+
+kind = 'graph', denied = 'write_failed'
+root = PosixPath('/private/var/folders/hl/z5qpqk_d7sd8b9_0djrx51f00000gp/T/pytest-of-hassanali/pytest-27/test_project_manifest_name_nev0')
+
+    @pytest.mark.parametrize("kind,denied", [("graph", "write_failed"), ("context", "not_stored")])
+    def test_project_manifest_name_never_becomes_cache_output(kind, denied, root):
+        cache = root / "cache.json"
+        assert run_cache(kind, root, cache) == "stored"
+        protected = root / "openapi.json"
+        contents = cache.read_bytes()
+        protected.write_bytes(contents)
+>       assert run_cache(kind, root, protected) == denied
+E       AssertionError: assert 'hit' == 'write_failed'
+E         
+E         - write_failed
+E         + hit
+
+tests/test_cache_destinations.py:66: AssertionError
+__ test_project_manifest_name_never_becomes_cache_output[context-not_stored] ___
+
+kind = 'context', denied = 'not_stored'
+root = PosixPath('/private/var/folders/hl/z5qpqk_d7sd8b9_0djrx51f00000gp/T/pytest-of-hassanali/pytest-27/test_project_manifest_name_nev1')
+
+    @pytest.mark.parametrize("kind,denied", [("graph", "write_failed"), ("context", "not_stored")])
+    def test_project_manifest_name_never_becomes_cache_output(kind, denied, root):
+        cache = root / "cache.json"
+        assert run_cache(kind, root, cache) == "stored"
+        protected = root / "openapi.json"
+        contents = cache.read_bytes()
+        protected.write_bytes(contents)
+>       assert run_cache(kind, root, protected) == denied
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_cache_destinations.py:66: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+kind = 'context'
+root = PosixPath('/private/var/folders/hl/z5qpqk_d7sd8b9_0djrx51f00000gp/T/pytest-of-hassanali/pytest-27/test_project_manifest_name_nev1')
+path = PosixPath('/private/var/folders/hl/z5qpqk_d7sd8b9_0djrx51f00000gp/T/pytest-of-hassanali/pytest-27/test_project_manifest_name_nev1/openapi.json')
+
+    def run_cache(kind, root, path):
+        if kind == "graph":
+            graph, cache = graph_with_cache(root, path)
+            assert graph["nodes"]
+            return cache["status"]
+        result = retrieve_context(root, ["app.py"], cache_file=path)
+>       assert result["status"] == "complete"
+E       AssertionError: assert 'stale' == 'complete'
+E         
+E         - complete
+E         + stale
+
+tests/test_cache_destinations.py:16: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_cache_destinations.py::test_project_manifest_name_never_becomes_cache_output[graph-write_failed]
+FAILED tests/test_cache_destinations.py::test_project_manifest_name_never_becomes_cache_output[context-not_stored]
+2 failed, 16 deselected in 0.05s

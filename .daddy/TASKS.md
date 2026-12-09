@@ -23,6 +23,11 @@ All tasks initially not-started unless STATE says otherwise. Phase IDs stable; d
 | M17 evaluation engineer | incremental M00; final M16 | M17.1 repeat comparable pinned baseline; M17.2 analyzer-only/native/semantic/hybrid/challenger ablations; M17.3 authorized CodeRabbit/Sourcery comparator; M17.4 holdout public/private repeated blind adjudication; M17.5 compare engineering workflow success vs standalone plugins | eval harness/reports, STATE | T17/G5; no replacement claim on failure |
 | M18 maintainer | M17 | M18.1 security/negative/performance and compatibility hardening; M18.2 real opt-in project pilot; M18.3 documentation/support and rollback drill; M18.4 acceptance ledger and explicit release approval | tests/, docs/, release artifact, STATE | T18/G5; rollback release |
 ## Task record
+### M02.4 cache safety slice
+- Status **verified for AUD-002**; M02 phase **in-progress**. DS-012/T18; [contract](M02_CACHE_CONTRACT.md), [EVD-M02-C01–06](evidence/m02/README.md). Base 2e28637; changes in `cache_io.py`, `graph_cache.py`, `context_cache.py`, cache regression tests.
+- Test-first failures and independent code review followed by repairs: 26 new regressions; 62 focused passes/1 skip; 755 full-suite passes/6 skips. Source fallback replaces destructive recovery for unrecognizable corruption. Recognized graph-v1 upgrade retained.
+- ADR-014 records the exclusive cache-path ownership assumption during atomic refresh. No assertion of an adversarial-filesystem sandbox. Rollback: revert this slice; frozen M00 reproduction remains unchanged. AUD-001/003 and other M02 contracts remain next.
+
 ### M00 execution slice — 2026-12-08
 - Owner: implementation/evaluation engineer with independent Codex review agents. Baseline `e51cfd59fe98382733f91b4b278fdd7aea99ca10`; requirements DS-010/012/013; G0/T00/T03 observations, not gate completion.
 - M00.1 **verified**: [audit](M00_AUDIT.md), source/tree inventory, twelve repair items, existing reusable boundaries and failure reproductions.

@@ -1,0 +1,379 @@
+FFFFFFFF..FFFFFF                                                         [100%]
+=================================== FAILURES ===================================
+_ test_unrelated_cache_destination_preserved[openapi.json-{"openapi":"3.0.3"}\n-graph-write_failed] _
+
+kind = 'graph', denied = 'write_failed', name = 'openapi.json'
+contents = '{"openapi":"3.0.3"}\n'
+root = PosixPath('/private/var/folders/hl/z5qpqk_d7sd8b9_0djrx51f00000gp/T/pytest-of-hassanali/pytest-24/test_unrelated_cache_destinati0')
+
+    @pytest.mark.parametrize("kind,denied", [("graph", "write_failed"), ("context", "not_stored")])
+    @pytest.mark.parametrize("name,contents", [
+        ("openapi.json", '{"openapi":"3.0.3"}\n'),
+        ("settings.json", '{"database":"important"}\n'),
+        ("output.json", "not valid json; still user data\n"),
+    ])
+    def test_unrelated_cache_destination_preserved(kind, denied, name, contents, root):
+        path = root / name
+        path.write_text(contents)
+>       assert run_cache(kind, root, path) == denied
+E       AssertionError: assert 'stored' == 'write_failed'
+E         
+E         - write_failed
+E         + stored
+
+tests/test_cache_destinations.py:35: AssertionError
+_ test_unrelated_cache_destination_preserved[openapi.json-{"openapi":"3.0.3"}\n-context-not_stored] _
+
+kind = 'context', denied = 'not_stored', name = 'openapi.json'
+contents = '{"openapi":"3.0.3"}\n'
+root = PosixPath('/private/var/folders/hl/z5qpqk_d7sd8b9_0djrx51f00000gp/T/pytest-of-hassanali/pytest-24/test_unrelated_cache_destinati1')
+
+    @pytest.mark.parametrize("kind,denied", [("graph", "write_failed"), ("context", "not_stored")])
+    @pytest.mark.parametrize("name,contents", [
+        ("openapi.json", '{"openapi":"3.0.3"}\n'),
+        ("settings.json", '{"database":"important"}\n'),
+        ("output.json", "not valid json; still user data\n"),
+    ])
+    def test_unrelated_cache_destination_preserved(kind, denied, name, contents, root):
+        path = root / name
+        path.write_text(contents)
+>       assert run_cache(kind, root, path) == denied
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_cache_destinations.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+kind = 'context'
+root = PosixPath('/private/var/folders/hl/z5qpqk_d7sd8b9_0djrx51f00000gp/T/pytest-of-hassanali/pytest-24/test_unrelated_cache_destinati1')
+path = PosixPath('/private/var/folders/hl/z5qpqk_d7sd8b9_0djrx51f00000gp/T/pytest-of-hassanali/pytest-24/test_unrelated_cache_destinati1/openapi.json')
+
+    def run_cache(kind, root, path):
+        if kind == "graph":
+            graph, cache = graph_with_cache(root, path)
+            assert graph["nodes"]
+            return cache["status"]
+        result = retrieve_context(root, ["app.py"], cache_file=path)
+>       assert result["status"] == "complete"
+E       AssertionError: assert 'stale' == 'complete'
+E         
+E         - complete
+E         + stale
+
+tests/test_cache_destinations.py:16: AssertionError
+_ test_unrelated_cache_destination_preserved[settings.json-{"database":"important"}\n-graph-write_failed] _
+
+kind = 'graph', denied = 'write_failed', name = 'settings.json'
+contents = '{"database":"important"}\n'
+root = PosixPath('/private/var/folders/hl/z5qpqk_d7sd8b9_0djrx51f00000gp/T/pytest-of-hassanali/pytest-24/test_unrelated_cache_destinati2')
+
+    @pytest.mark.parametrize("kind,denied", [("graph", "write_failed"), ("context", "not_stored")])
+    @pytest.mark.parametrize("name,contents", [
+        ("openapi.json", '{"openapi":"3.0.3"}\n'),
+        ("settings.json", '{"database":"important"}\n'),
+        ("output.json", "not valid json; still user data\n"),
+    ])
+    def test_unrelated_cache_destination_preserved(kind, denied, name, contents, root):
+        path = root / name
+        path.write_text(contents)
+>       assert run_cache(kind, root, path) == denied
+E       AssertionError: assert 'stored' == 'write_failed'
+E         
+E         - write_failed
+E         + stored
+
+tests/test_cache_destinations.py:35: AssertionError
+_ test_unrelated_cache_destination_preserved[settings.json-{"database":"important"}\n-context-not_stored] _
+
+kind = 'context', denied = 'not_stored', name = 'settings.json'
+contents = '{"database":"important"}\n'
+root = PosixPath('/private/var/folders/hl/z5qpqk_d7sd8b9_0djrx51f00000gp/T/pytest-of-hassanali/pytest-24/test_unrelated_cache_destinati3')
+
+    @pytest.mark.parametrize("kind,denied", [("graph", "write_failed"), ("context", "not_stored")])
+    @pytest.mark.parametrize("name,contents", [
+        ("openapi.json", '{"openapi":"3.0.3"}\n'),
+        ("settings.json", '{"database":"important"}\n'),
+        ("output.json", "not valid json; still user data\n"),
+    ])
+    def test_unrelated_cache_destination_preserved(kind, denied, name, contents, root):
+        path = root / name
+        path.write_text(contents)
+>       assert run_cache(kind, root, path) == denied
+E       AssertionError: assert 'stored' == 'not_stored'
+E         
+E         - not_stored
+E         ? ----
+E         + stored
+
+tests/test_cache_destinations.py:35: AssertionError
+_ test_unrelated_cache_destination_preserved[output.json-not valid json; still user data\n-graph-write_failed] _
+
+kind = 'graph', denied = 'write_failed', name = 'output.json'
+contents = 'not valid json; still user data\n'
+root = PosixPath('/private/var/folders/hl/z5qpqk_d7sd8b9_0djrx51f00000gp/T/pytest-of-hassanali/pytest-24/test_unrelated_cache_destinati4')
+
+    @pytest.mark.parametrize("kind,denied", [("graph", "write_failed"), ("context", "not_stored")])
+    @pytest.mark.parametrize("name,contents", [
+        ("openapi.json", '{"openapi":"3.0.3"}\n'),
+        ("settings.json", '{"database":"important"}\n'),
+        ("output.json", "not valid json; still user data\n"),
+    ])
+    def test_unrelated_cache_destination_preserved(kind, denied, name, contents, root):
+        path = root / name
+        path.write_text(contents)
+>       assert run_cache(kind, root, path) == denied
+E       AssertionError: assert 'stored' == 'write_failed'
+E         
+E         - write_failed
+E         + stored
+
+tests/test_cache_destinations.py:35: AssertionError
+_ test_unrelated_cache_destination_preserved[output.json-not valid json; still user data\n-context-not_stored] _
+
+kind = 'context', denied = 'not_stored', name = 'output.json'
+contents = 'not valid json; still user data\n'
+root = PosixPath('/private/var/folders/hl/z5qpqk_d7sd8b9_0djrx51f00000gp/T/pytest-of-hassanali/pytest-24/test_unrelated_cache_destinati5')
+
+    @pytest.mark.parametrize("kind,denied", [("graph", "write_failed"), ("context", "not_stored")])
+    @pytest.mark.parametrize("name,contents", [
+        ("openapi.json", '{"openapi":"3.0.3"}\n'),
+        ("settings.json", '{"database":"important"}\n'),
+        ("output.json", "not valid json; still user data\n"),
+    ])
+    def test_unrelated_cache_destination_preserved(kind, denied, name, contents, root):
+        path = root / name
+        path.write_text(contents)
+>       assert run_cache(kind, root, path) == denied
+E       AssertionError: assert 'stored' == 'not_stored'
+E         
+E         - not_stored
+E         ? ----
+E         + stored
+
+tests/test_cache_destinations.py:35: AssertionError
+_ test_unrecognizable_corrupt_cache_falls_back_without_replacement[graph-write_failed] _
+
+kind = 'graph', denied = 'write_failed'
+root = PosixPath('/private/var/folders/hl/z5qpqk_d7sd8b9_0djrx51f00000gp/T/pytest-of-hassanali/pytest-24/test_unrecognizable_corrupt_ca0')
+
+    @pytest.mark.parametrize("kind,denied", [("graph", "write_failed"), ("context", "not_stored")])
+    def test_unrecognizable_corrupt_cache_falls_back_without_replacement(kind, denied, root):
+        path = root / "cache.json"
+        assert run_cache(kind, root, path) == "stored"
+        path.write_text("{broken")
+>       assert run_cache(kind, root, path) == denied
+E       AssertionError: assert 'stored' == 'write_failed'
+E         
+E         - write_failed
+E         + stored
+
+tests/test_cache_destinations.py:44: AssertionError
+_ test_unrecognizable_corrupt_cache_falls_back_without_replacement[context-not_stored] _
+
+kind = 'context', denied = 'not_stored'
+root = PosixPath('/private/var/folders/hl/z5qpqk_d7sd8b9_0djrx51f00000gp/T/pytest-of-hassanali/pytest-24/test_unrecognizable_corrupt_ca1')
+
+    @pytest.mark.parametrize("kind,denied", [("graph", "write_failed"), ("context", "not_stored")])
+    def test_unrecognizable_corrupt_cache_falls_back_without_replacement(kind, denied, root):
+        path = root / "cache.json"
+        assert run_cache(kind, root, path) == "stored"
+        path.write_text("{broken")
+>       assert run_cache(kind, root, path) == denied
+E       AssertionError: assert 'stored' == 'not_stored'
+E         
+E         - not_stored
+E         ? ----
+E         + stored
+
+tests/test_cache_destinations.py:44: AssertionError
+__ test_destination_created_during_analysis_is_preserved[graph-write_failed] ___
+
+kind = 'graph', denied = 'write_failed'
+root = PosixPath('/private/var/folders/hl/z5qpqk_d7sd8b9_0djrx51f00000gp/T/pytest-of-hassanali/pytest-24/test_destination_created_durin0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106be8d60>
+
+    @pytest.mark.parametrize("kind,denied", [("graph", "write_failed"), ("context", "not_stored")])
+    def test_destination_created_during_analysis_is_preserved(kind, denied, root, monkeypatch):
+        import daddy_reviews.context_engine as context_module
+        import daddy_reviews.graph_cache as graph_module
+        path = root / "cache.json"
+        module = graph_module if kind == "graph" else context_module
+        original = module.build_graph
+    
+        def concurrently_created(*args, **kwargs):
+            result = original(*args, **kwargs)
+            path.write_text(json.dumps({"unrelated": "created during analysis"}))
+            return result
+    
+        monkeypatch.setattr(module, "build_graph", concurrently_created)
+>       assert run_cache(kind, root, path) == denied
+E       AssertionError: assert 'stored' == 'write_failed'
+E         
+E         - write_failed
+E         + stored
+
+tests/test_cache_destinations.py:73: AssertionError
+__ test_destination_created_during_analysis_is_preserved[context-not_stored] ___
+
+kind = 'context', denied = 'not_stored'
+root = PosixPath('/private/var/folders/hl/z5qpqk_d7sd8b9_0djrx51f00000gp/T/pytest-of-hassanali/pytest-24/test_destination_created_durin1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106be89d0>
+
+    @pytest.mark.parametrize("kind,denied", [("graph", "write_failed"), ("context", "not_stored")])
+    def test_destination_created_during_analysis_is_preserved(kind, denied, root, monkeypatch):
+        import daddy_reviews.context_engine as context_module
+        import daddy_reviews.graph_cache as graph_module
+        path = root / "cache.json"
+        module = graph_module if kind == "graph" else context_module
+        original = module.build_graph
+    
+        def concurrently_created(*args, **kwargs):
+            result = original(*args, **kwargs)
+            path.write_text(json.dumps({"unrelated": "created during analysis"}))
+            return result
+    
+        monkeypatch.setattr(module, "build_graph", concurrently_created)
+>       assert run_cache(kind, root, path) == denied
+E       AssertionError: assert 'stored' == 'not_stored'
+E         
+E         - not_stored
+E         ? ----
+E         + stored
+
+tests/test_cache_destinations.py:73: AssertionError
+_ test_cache_destination_changed_during_staging_is_preserved[False-graph-write_failed] _
+
+kind = 'graph', denied = 'write_failed', existing = False
+root = PosixPath('/private/var/folders/hl/z5qpqk_d7sd8b9_0djrx51f00000gp/T/pytest-of-hassanali/pytest-24/test_cache_destination_changed0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106bd55b0>
+
+    @pytest.mark.parametrize("kind,denied", [("graph", "write_failed"), ("context", "not_stored")])
+    @pytest.mark.parametrize("existing", [False, True])
+    def test_cache_destination_changed_during_staging_is_preserved(kind, denied, existing, root, monkeypatch):
+        import os
+        path = root / "cache.json"
+        replacement = {"unrelated": "edited while cache was being written"}
+        if existing:
+            assert run_cache(kind, root, path) == "stored"
+            replacement["format"] = json.loads(path.read_text())["format"]
+            (root / "app.py").write_text("value = 2\n")
+        original = os.fsync
+    
+        def edit_before_publication(fd):
+            original(fd)
+            path.write_text(json.dumps(replacement))
+    
+        monkeypatch.setattr(os, "fsync", edit_before_publication)
+>       assert run_cache(kind, root, path) == denied
+E       AssertionError: assert 'stored' == 'write_failed'
+E         
+E         - write_failed
+E         + stored
+
+tests/test_cache_destinations.py:94: AssertionError
+_ test_cache_destination_changed_during_staging_is_preserved[False-context-not_stored] _
+
+kind = 'context', denied = 'not_stored', existing = False
+root = PosixPath('/private/var/folders/hl/z5qpqk_d7sd8b9_0djrx51f00000gp/T/pytest-of-hassanali/pytest-24/test_cache_destination_changed1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106bf9480>
+
+    @pytest.mark.parametrize("kind,denied", [("graph", "write_failed"), ("context", "not_stored")])
+    @pytest.mark.parametrize("existing", [False, True])
+    def test_cache_destination_changed_during_staging_is_preserved(kind, denied, existing, root, monkeypatch):
+        import os
+        path = root / "cache.json"
+        replacement = {"unrelated": "edited while cache was being written"}
+        if existing:
+            assert run_cache(kind, root, path) == "stored"
+            replacement["format"] = json.loads(path.read_text())["format"]
+            (root / "app.py").write_text("value = 2\n")
+        original = os.fsync
+    
+        def edit_before_publication(fd):
+            original(fd)
+            path.write_text(json.dumps(replacement))
+    
+        monkeypatch.setattr(os, "fsync", edit_before_publication)
+>       assert run_cache(kind, root, path) == denied
+E       AssertionError: assert 'stored' == 'not_stored'
+E         
+E         - not_stored
+E         ? ----
+E         + stored
+
+tests/test_cache_destinations.py:94: AssertionError
+_ test_cache_destination_changed_during_staging_is_preserved[True-graph-write_failed] _
+
+kind = 'graph', denied = 'write_failed', existing = True
+root = PosixPath('/private/var/folders/hl/z5qpqk_d7sd8b9_0djrx51f00000gp/T/pytest-of-hassanali/pytest-24/test_cache_destination_changed2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106bf8270>
+
+    @pytest.mark.parametrize("kind,denied", [("graph", "write_failed"), ("context", "not_stored")])
+    @pytest.mark.parametrize("existing", [False, True])
+    def test_cache_destination_changed_during_staging_is_preserved(kind, denied, existing, root, monkeypatch):
+        import os
+        path = root / "cache.json"
+        replacement = {"unrelated": "edited while cache was being written"}
+        if existing:
+            assert run_cache(kind, root, path) == "stored"
+            replacement["format"] = json.loads(path.read_text())["format"]
+            (root / "app.py").write_text("value = 2\n")
+        original = os.fsync
+    
+        def edit_before_publication(fd):
+            original(fd)
+            path.write_text(json.dumps(replacement))
+    
+        monkeypatch.setattr(os, "fsync", edit_before_publication)
+>       assert run_cache(kind, root, path) == denied
+E       AssertionError: assert 'stored' == 'write_failed'
+E         
+E         - write_failed
+E         + stored
+
+tests/test_cache_destinations.py:94: AssertionError
+_ test_cache_destination_changed_during_staging_is_preserved[True-context-not_stored] _
+
+kind = 'context', denied = 'not_stored', existing = True
+root = PosixPath('/private/var/folders/hl/z5qpqk_d7sd8b9_0djrx51f00000gp/T/pytest-of-hassanali/pytest-24/test_cache_destination_changed3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x106c03050>
+
+    @pytest.mark.parametrize("kind,denied", [("graph", "write_failed"), ("context", "not_stored")])
+    @pytest.mark.parametrize("existing", [False, True])
+    def test_cache_destination_changed_during_staging_is_preserved(kind, denied, existing, root, monkeypatch):
+        import os
+        path = root / "cache.json"
+        replacement = {"unrelated": "edited while cache was being written"}
+        if existing:
+            assert run_cache(kind, root, path) == "stored"
+            replacement["format"] = json.loads(path.read_text())["format"]
+            (root / "app.py").write_text("value = 2\n")
+        original = os.fsync
+    
+        def edit_before_publication(fd):
+            original(fd)
+            path.write_text(json.dumps(replacement))
+    
+        monkeypatch.setattr(os, "fsync", edit_before_publication)
+>       assert run_cache(kind, root, path) == denied
+E       AssertionError: assert 'rebuilt' == 'not_stored'
+E         
+E         - not_stored
+E         + rebuilt
+
+tests/test_cache_destinations.py:94: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_cache_destinations.py::test_unrelated_cache_destination_preserved[openapi.json-{"openapi":"3.0.3"}\n-graph-write_failed]
+FAILED tests/test_cache_destinations.py::test_unrelated_cache_destination_preserved[openapi.json-{"openapi":"3.0.3"}\n-context-not_stored]
+FAILED tests/test_cache_destinations.py::test_unrelated_cache_destination_preserved[settings.json-{"database":"important"}\n-graph-write_failed]
+FAILED tests/test_cache_destinations.py::test_unrelated_cache_destination_preserved[settings.json-{"database":"important"}\n-context-not_stored]
+FAILED tests/test_cache_destinations.py::test_unrelated_cache_destination_preserved[output.json-not valid json; still user data\n-graph-write_failed]
+FAILED tests/test_cache_destinations.py::test_unrelated_cache_destination_preserved[output.json-not valid json; still user data\n-context-not_stored]
+FAILED tests/test_cache_destinations.py::test_unrecognizable_corrupt_cache_falls_back_without_replacement[graph-write_failed]
+FAILED tests/test_cache_destinations.py::test_unrecognizable_corrupt_cache_falls_back_without_replacement[context-not_stored]
+FAILED tests/test_cache_destinations.py::test_destination_created_during_analysis_is_preserved[graph-write_failed]
+FAILED tests/test_cache_destinations.py::test_destination_created_during_analysis_is_preserved[context-not_stored]
+FAILED tests/test_cache_destinations.py::test_cache_destination_changed_during_staging_is_preserved[False-graph-write_failed]
+FAILED tests/test_cache_destinations.py::test_cache_destination_changed_during_staging_is_preserved[False-context-not_stored]
+FAILED tests/test_cache_destinations.py::test_cache_destination_changed_during_staging_is_preserved[True-graph-write_failed]
+FAILED tests/test_cache_destinations.py::test_cache_destination_changed_during_staging_is_preserved[True-context-not_stored]
+14 failed, 2 passed in 0.10s

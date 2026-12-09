@@ -12,8 +12,9 @@ import json
 import os
 from pathlib import Path
 import sys
-import tempfile
 from typing import Any
+
+from .cache_io import CacheWriteError, atomic_write_cache, is_project_config, read_cache_bytes
 
 from .graph import _files, build_graph
 from .graph_delta import GraphSnapshotError, MAX_SNAPSHOT_BYTES, SHA256, validate_snapshot
@@ -126,14 +127,15 @@ def _resolution_context(root: Path) -> str | None:
 
 def _read(path: Path) -> dict | None:
     """Validate a cache envelope even if its source fingerprint is now stale."""
-    if not path.exists():
+    if is_project_config(path) or not path.exists():
         return None
     if path.is_symlink():
         raise GraphCacheError('Cache destination became a symlink')
     try:
-        if path.stat().st_size > MAX_SNAPSHOT_BYTES:
+        contents = read_cache_bytes(path, MAX_SNAPSHOT_BYTES)
+        if contents is None:
             return None
-        payload = json.loads(path.read_text(encoding='utf-8'))
+        payload = json.loads(contents)
         if not isinstance(payload, dict) or payload.get('format') != FORMAT:
             return None
         fingerprint = payload.get('fingerprint')
@@ -159,20 +161,13 @@ def _read(path: Path) -> dict | None:
 def _write(path: Path, fingerprint: str, context: str, graph: dict) -> None:
     """Atomic replacement; no project source is executed and no cache is trusted."""
     payload = {'format': FORMAT, 'fingerprint': fingerprint, 'resolution_context': context, 'graph': graph}
-    tmp = None
+    encoded = json.dumps(payload, separators=(',', ':')).encode('utf-8')
     try:
-        with tempfile.NamedTemporaryFile('w', encoding='utf-8', dir=path.parent,
-                                         prefix='.daddy-graph-', suffix='.tmp', delete=False) as stream:
-            tmp = Path(stream.name)
-            json.dump(payload, stream, separators=(',', ':'))
-            stream.flush()
-            os.fsync(stream.fileno())
-        if path.is_symlink():
-            raise GraphCacheError('Cache destination became a symlink')
-        os.replace(tmp, path)
-    finally:
-        if tmp is not None:
-            tmp.unlink(missing_ok=True)
+        atomic_write_cache(path, encoded, format_name=FORMAT, max_bytes=MAX_SNAPSHOT_BYTES,
+                           required_fields=('fingerprint', 'graph'),
+                           previous_formats=('daddy-reviews-graph-cache-v1',))
+    except CacheWriteError as exc:
+        raise GraphCacheError(str(exc)) from exc
 
 
 def graph_with_cache(root: Path, cache_file: Path) -> tuple[dict, dict]:

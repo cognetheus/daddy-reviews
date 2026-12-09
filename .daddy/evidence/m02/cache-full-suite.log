@@ -1,0 +1,19 @@
+........................................................................ [  9%]
+.....ss.......s.s...............s....................................... [ 18%]
+.............s.......................................................... [ 28%]
+........................................................................ [ 37%]
+........................................................................ [ 47%]
+........................................................................ [ 56%]
+........................................................................ [ 66%]
+........................................................................ [ 75%]
+........................................................................ [ 85%]
+........................................................................ [ 94%]
+.........................................                                [100%]
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_compiled_semantic.py:72: Roslyn optional dotnet tool not built
+SKIPPED [1] tests/test_compiled_semantic.py:98: Roslyn optional dotnet tool not built
+SKIPPED [1] tests/test_compiled_semantic.py:151: Roslyn optional
+SKIPPED [1] tests/test_compiled_semantic.py:172: Roslyn optional
+SKIPPED [1] tests/test_context_engine.py:279: Optional pinned .NET Roslyn helper is unavailable
+SKIPPED [1] tests/test_github_attestation.py:179: Interpreter installation directory is not suitable for trusted binary gate
+755 passed, 6 skipped in 31.26s

@@ -11,9 +11,9 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 from pathlib import Path
-import tempfile
+
+from .cache_io import CacheWriteError, atomic_write_cache, is_project_config, read_cache_bytes
 
 from .semantic_contracts import (
     SemanticContractError, validate_snapshot, _safe_path,
@@ -117,12 +117,13 @@ def _validate_graphs(payload):
 def read_cache(cache_file: Path, root: Path):
     """Read untrusted local cache envelope. Corrupt cache is a miss, not proof."""
     path = _path(cache_file)
-    if not path.exists():
+    if is_project_config(path) or not path.exists():
         return None
     try:
-        if path.stat().st_size > MAX_CACHE_BYTES:
+        contents = read_cache_bytes(path, MAX_CACHE_BYTES)
+        if contents is None:
             return None
-        raw = json.loads(path.read_text(encoding="utf-8"))
+        raw = json.loads(contents)
         if (not isinstance(raw, dict) or raw.get("format") != FORMAT
                 or raw.get("root") != str(root.resolve())
                 or not _sha(raw.get("integrity"))
@@ -148,21 +149,11 @@ def save_cache(cache_file: Path, root: Path, snapshot, cross, module):
     encoded = json.dumps(payload, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
     if len(encoded) > MAX_CACHE_BYTES:
         raise ContextCacheError("Graph exceeds safe persistence budget")
-    temp = None
     try:
-        fd, temp_name = tempfile.mkstemp(prefix=".daddy-context-", suffix=".tmp", dir=path.parent)
-        temp = Path(temp_name)
-        with os.fdopen(fd, "wb") as stream:
-            os.fchmod(stream.fileno(), 0o600)
-            stream.write(encoded)
-            stream.flush()
-            os.fsync(stream.fileno())
-        if path.is_symlink():
-            raise ContextCacheError("Cache became a symlink")
-        os.replace(temp, path)
-    finally:
-        if temp is not None:
-            temp.unlink(missing_ok=True)
+        atomic_write_cache(path, encoded, format_name=FORMAT, max_bytes=MAX_CACHE_BYTES,
+                           required_fields=("root", "snapshot", "cross", "module", "integrity"))
+    except CacheWriteError as exc:
+        raise ContextCacheError(str(exc)) from exc
 
 
 def invalidated_paths(previous, current, module, cross):
