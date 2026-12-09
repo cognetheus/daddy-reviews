@@ -3,7 +3,6 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
 import re
-import shlex
 import subprocess
 from pathlib import Path
 
@@ -38,20 +37,70 @@ class FileDiff:
 
 
 def _path(raw: str, prefix: str = "") -> str:
-    """Decode Git's quotes and remove the a/ or b/ diff prefix."""
-    raw = raw.strip()
-    try:
-        fields = shlex.split(raw)
-    except ValueError as exc:
-        raise DiffError(f"Invalid quoted Git path: {raw!r}") from exc
-    if len(fields) != 1:
-        raise DiffError(f"Ambiguous Git path: {raw!r}")
-    value = fields[0]
+    """Decode Git C quoting, preserving whitespace and UTF-8 octal bytes."""
+    value = raw
+    if raw.startswith('"'):
+        if not raw.endswith('"') or len(raw) < 2:
+            raise DiffError('Unterminated quoted Git path')
+        data = bytearray()
+        index = 1
+        escapes = {"a": 7, "b": 8, "t": 9, "n": 10, "v": 11,
+                   "f": 12, "r": 13, '"': 34, "\\": 92}
+        while index < len(raw) - 1:
+            char = raw[index]
+            if char == '"':
+                raise DiffError('Unexpected quote in Git path')
+            if char != "\\":
+                data.extend(char.encode('utf-8'))
+                index += 1
+                continue
+            index += 1
+            if index >= len(raw) - 1:
+                raise DiffError('Incomplete Git path escape')
+            char = raw[index]
+            if char in escapes:
+                data.append(escapes[char])
+                index += 1
+            elif re.fullmatch(r'[0-3][0-7]{2}', raw[index:index + 3]):
+                data.append(int(raw[index:index + 3], 8))
+                index += 3
+            else:
+                raise DiffError('Invalid Git path escape')
+        try:
+            value = data.decode('utf-8')
+        except UnicodeDecodeError as exc:
+            raise DiffError('Git path is not UTF-8') from exc
+    if not value or "\x00" in value:
+        raise DiffError('Empty or NUL Git path')
     if value == "/dev/null":
         return ""
-    if prefix and value.startswith(prefix):
+    if prefix:
+        if not value.startswith(prefix) or len(value) == len(prefix):
+            raise DiffError('Missing Git path prefix')
         return value[len(prefix):]
     return value
+
+
+def _header_paths(raw: str) -> list[tuple[str, str]]:
+    # Unquoted Git headers allow spaces, including the apparent separator " b/".
+    # Keep possible splits until authoritative file/rename headers disambiguate.
+    if len(raw) > 8192:
+        raise DiffError('Git path header exceeds safety limit')
+    candidates = []
+    splits = 0
+    for match in re.finditer(r' (?=(?:b/|"b/))', raw):
+        splits += 1
+        if splits > 128:
+            raise DiffError('Git path ambiguity exceeds safety limit')
+        try:
+            pair = (_path(raw[:match.start()], 'a/'),
+                    _path(raw[match.end():], 'b/'))
+        except DiffError:
+            continue
+        candidates.append(pair)
+    if not candidates:
+        raise DiffError('Malformed diff header')
+    return candidates
 
 
 def parse_diff(patch: str) -> list[FileDiff]:
@@ -66,15 +115,30 @@ def parse_diff(patch: str) -> list[FileDiff]:
     current: FileDiff | None = None
     old_line = new_line = 0
     in_hunk = False
-    for line in patch.splitlines():
+    candidates: list[tuple[str, str]] = []
+    observed_old: str | None = None
+    observed_new: str | None = None
+
+    def finish() -> None:
+        if current is None:
+            return
+        matches = [(old, new) for old, new in candidates
+                   if (not observed_old or old == observed_old)
+                   and (not observed_new or new == observed_new)]
+        if len(matches) > 1 and observed_old is None and observed_new is None:
+            matches = [(old, new) for old, new in matches if old == new]
+        if len(matches) != 1:
+            raise DiffError('Ambiguous or inconsistent Git path headers')
+        old, new = matches[0]
+        current.old_path = old if observed_old is None else observed_old
+        current.new_path = new if observed_new is None else observed_new
+
+    for line in patch.split('\n'):
         if line.startswith('diff --git '):
-            try:
-                parts = shlex.split(line[len('diff --git '):])
-            except ValueError as exc:
-                raise DiffError('Malformed diff header') from exc
-            if len(parts) != 2 or not parts[0].startswith('a/') or not parts[1].startswith('b/'):
-                raise DiffError(f"Malformed diff header: {line}")
-            current = FileDiff(parts[0][2:], parts[1][2:])
+            finish()
+            candidates = _header_paths(line[len('diff --git '):])
+            observed_old = observed_new = None
+            current = FileDiff(*candidates[0])
             results.append(current)
             in_hunk = False
             continue
@@ -86,16 +150,16 @@ def parse_diff(patch: str) -> list[FileDiff]:
             current.status = 'deleted'
         elif line.startswith('rename from '):
             current.status = 'renamed'
-            current.old_path = _path(line[len('rename from '):])
+            observed_old = _path(line[len('rename from '):])
         elif line.startswith('rename to '):
-            current.new_path = _path(line[len('rename to '):])
+            observed_new = _path(line[len('rename to '):])
         elif line.startswith('Binary files ') or line == 'GIT binary patch':
             current.binary = True
             in_hunk = False
-        elif line.startswith('--- '):
-            current.old_path = _path(line[4:], 'a/')
-        elif line.startswith('+++ '):
-            current.new_path = _path(line[4:], 'b/')
+        elif not in_hunk and line.startswith('--- '):
+            observed_old = _path(line[4:].removesuffix('\t'), 'a/')
+        elif not in_hunk and line.startswith('+++ '):
+            observed_new = _path(line[4:].removesuffix('\t'), 'b/')
         elif (match := HUNK.match(line)):
             old_line = int(match[1])
             new_line = int(match[3])
@@ -115,6 +179,7 @@ def parse_diff(patch: str) -> list[FileDiff]:
                 continue
             else:
                 in_hunk = False
+    finish()
     return results
 
 

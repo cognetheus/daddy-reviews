@@ -1,0 +1,143 @@
+..........FF..................FFF                                        [100%]
+=================================== FAILURES ===================================
+__ test_excessively_ambiguous_header_is_rejected_before_candidate_allocation ___
+
+    def test_excessively_ambiguous_header_is_rejected_before_candidate_allocation():
+        from daddy_reviews.diff import DiffError
+>       with pytest.raises(DiffError, match="limit"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'limit'
+E         Actual message: 'Ambiguous or inconsistent Git path headers'
+
+tests/test_git_diff_paths.py:76: AssertionError
+_________________ test_empty_and_nul_paths_are_rejected[a/ b/] _________________
+
+header = 'a/ b/'
+
+    @pytest.mark.parametrize("header", ["a/ b/", '"a/\\000.py" "b/\\000.py"'])
+    def test_empty_and_nul_paths_are_rejected(header):
+        from daddy_reviews.diff import DiffError
+>       with pytest.raises(DiffError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE DiffError
+
+tests/test_git_diff_paths.py:83: Failed
+____ test_human_rejects_malformed_challenge_citation_identifiers[duplicate] ____
+
+scenario = (PosixPath('/private/var/folders/hl/z5qpqk_d7sd8b9_0djrx51f00000gp/T/pytest-of-hassanali/pytest-53/test_human_rejects_...da4896f5adf56e808cf678bd8fdaa74c2b008ce23561': b'collected by human-controlled CI\nObserved authorization mismatch\n'})
+tamper = 'duplicate'
+
+    @pytest.mark.parametrize("tamper", ["duplicate", "invalid_id", "nonstring_path"])
+    def test_human_rejects_malformed_challenge_citation_identifiers(scenario, tamper):
+        root, report, _, _, logs = scenario
+        challenge = _challenge(root, report, "uncertain")
+        citations = challenge["outcomes"][0]["citations"]
+        if tamper == "duplicate":
+            citations.append(copy.deepcopy(citations[0]))
+        elif tamper == "invalid_id":
+            citations[0]["id"] = "not-an-evidence-id"
+        else:
+            citations[0]["source"]["path"] = []
+>       with pytest.raises(HumanVerificationError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE HumanVerificationError
+
+tests/test_human_resolution.py:362: Failed
+___ test_human_rejects_malformed_challenge_citation_identifiers[invalid_id] ____
+
+scenario = (PosixPath('/private/var/folders/hl/z5qpqk_d7sd8b9_0djrx51f00000gp/T/pytest-of-hassanali/pytest-53/test_human_rejects_...da4896f5adf56e808cf678bd8fdaa74c2b008ce23561': b'collected by human-controlled CI\nObserved authorization mismatch\n'})
+tamper = 'invalid_id'
+
+    @pytest.mark.parametrize("tamper", ["duplicate", "invalid_id", "nonstring_path"])
+    def test_human_rejects_malformed_challenge_citation_identifiers(scenario, tamper):
+        root, report, _, _, logs = scenario
+        challenge = _challenge(root, report, "uncertain")
+        citations = challenge["outcomes"][0]["citations"]
+        if tamper == "duplicate":
+            citations.append(copy.deepcopy(citations[0]))
+        elif tamper == "invalid_id":
+            citations[0]["id"] = "not-an-evidence-id"
+        else:
+            citations[0]["source"]["path"] = []
+>       with pytest.raises(HumanVerificationError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE HumanVerificationError
+
+tests/test_human_resolution.py:362: Failed
+_ test_human_rejects_malformed_challenge_citation_identifiers[nonstring_path] __
+
+scenario = (PosixPath('/private/var/folders/hl/z5qpqk_d7sd8b9_0djrx51f00000gp/T/pytest-of-hassanali/pytest-53/test_human_rejects_...da4896f5adf56e808cf678bd8fdaa74c2b008ce23561': b'collected by human-controlled CI\nObserved authorization mismatch\n'})
+tamper = 'nonstring_path'
+
+    @pytest.mark.parametrize("tamper", ["duplicate", "invalid_id", "nonstring_path"])
+    def test_human_rejects_malformed_challenge_citation_identifiers(scenario, tamper):
+        root, report, _, _, logs = scenario
+        challenge = _challenge(root, report, "uncertain")
+        citations = challenge["outcomes"][0]["citations"]
+        if tamper == "duplicate":
+            citations.append(copy.deepcopy(citations[0]))
+        elif tamper == "invalid_id":
+            citations[0]["id"] = "not-an-evidence-id"
+        else:
+            citations[0]["source"]["path"] = []
+        with pytest.raises(HumanVerificationError):
+>           adjudicate_human_verification(root, PATCH, report, [], {}, logs, challenge=challenge)
+
+tests/test_human_resolution.py:363: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/daddy_reviews/human_resolution.py:136: in adjudicate_human_verification
+    model_challenges = _challenge_map(challenge, manifest["snapshot_id"],
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+challenge = {'format': 'daddy-reviews-independent-challenge-v1', 'snapshot_id': '948b38dbcff05f428a23b714090900c5b87a67d7f32302c01... 'patch_sha256': 'a12b8055ab0ac3b0e259f637a4bf9cb78e6ff4e3b45365cd62399a42d8a05e37', 'challenger': 'code-quality', ...}
+snapshot_id = '948b38dbcff05f428a23b714090900c5b87a67d7f32302c010da0fd4123845bd'
+patch_hash = 'a12b8055ab0ac3b0e259f637a4bf9cb78e6ff4e3b45365cd62399a42d8a05e37'
+items = [{'id': 'df63a59a89d054b87e1fc0f7', 'path': 'src/auth.py', 'line': 2, 'rule': 'AUTH-BOOL', ...}]
+manifest = {'format': 'daddy-reviews-semantic-snapshot-v1', 'source_kind': 'working_tree_manifest', 'snapshot_id': '948b38dbcff05f428a23b714090900c5b87a67d7f32302c010da0fd4123845bd', 'complete': True, ...}
+
+    def _challenge_map(challenge, snapshot_id, patch_hash, items, manifest):
+        if challenge is None:
+            return {}
+        if (not isinstance(challenge, dict) or challenge.get("format") != CHALLENGE_FORMAT
+                or challenge.get("snapshot_id") != snapshot_id
+                or challenge.get("patch_sha256") != patch_hash
+                or challenge.get("status") not in ("incomplete", "completed_advisory", NO_CANDIDATES)
+                or not isinstance(challenge.get("outcomes"), list)
+                or len(challenge["outcomes"]) > MAX_CHALLENGES):
+            raise HumanVerificationError("Stale or malformed independent challenge")
+        known = {item["id"]: item for item in items}
+        files = {f["path"]: f for f in manifest["files"]}
+        results = {}
+        for outcome in challenge["outcomes"]:
+            if not isinstance(outcome, dict):
+                raise HumanVerificationError("Malformed challenge outcome")
+            cid = outcome.get("candidate_id")
+            if not isinstance(cid, str) or cid not in known or cid in results:
+                raise HumanVerificationError("Unknown or duplicate challenge candidate")
+            if outcome.get("status") not in ("challenged", "escalate_human"):
+                raise HumanVerificationError("Unknown challenge outcome status")
+            if outcome["status"] == "challenged":
+                if (known[cid]["status"] != "needs_independent_verification"
+                        or outcome.get("challenge_verdict") not in CHALLENGE_VERDICTS
+                        or not isinstance(outcome.get("challenger"), str)
+                        or outcome["challenger"] in known[cid]["reviewers"]
+                        or not isinstance(outcome.get("citations"), list)
+                        or not 1 <= len(outcome["citations"]) <= 80):
+                    raise HumanVerificationError("Non-independent or unsourced challenge")
+                for citation in outcome["citations"]:
+                    if (not isinstance(citation, dict) or not isinstance(citation.get("source"), dict)):
+                        raise HumanVerificationError("Malformed challenge source")
+                    source = citation["source"]
+>                   entry = files.get(source.get("path"))
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                   TypeError: unhashable type: 'list'
+
+src/daddy_reviews/human_resolution.py:85: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_git_diff_paths.py::test_excessively_ambiguous_header_is_rejected_before_candidate_allocation
+FAILED tests/test_git_diff_paths.py::test_empty_and_nul_paths_are_rejected[a/ b/]
+FAILED tests/test_human_resolution.py::test_human_rejects_malformed_challenge_citation_identifiers[duplicate]
+FAILED tests/test_human_resolution.py::test_human_rejects_malformed_challenge_citation_identifiers[invalid_id]
+FAILED tests/test_human_resolution.py::test_human_rejects_malformed_challenge_citation_identifiers[nonstring_path]
+5 failed, 28 passed in 1.12s

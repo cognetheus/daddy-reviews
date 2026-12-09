@@ -14,13 +14,15 @@ from .human_attestation import (
     FORMAT as ATTESTATION_FORMAT, MAX_RECORDS, HumanVerificationError,
     sha256_json, verify_human_attestation,
 )
+from .independent_challenge import (
+    FORMAT as CHALLENGE_FORMAT, MAX_CHALLENGES, NO_CANDIDATES,
+    VERDICTS as CHALLENGE_VERDICTS,
+)
 from .investigative_agents import _changed_added_lines
 from .semantic_contracts import capture_worktree, verify_worktree
-from .verification_queue import build_verification_queue
+from .verification_queue import CITATION_ID, build_verification_queue, source_spans_match_manifest
 
 FORMAT = "daddy-reviews-human-resolution-v1"
-CHALLENGE_FORMAT = "daddy-reviews-independent-challenge-v1"
-CHALLENGE_VERDICTS = frozenset({"supported", "refuted", "uncertain"})
 
 def candidate_digest(report: dict, candidate_id: str) -> str:
     """Hash the exact source-backed hypothesis, including its original claims.
@@ -53,9 +55,9 @@ def _challenge_map(challenge, snapshot_id, patch_hash, items, manifest):
     if (not isinstance(challenge, dict) or challenge.get("format") != CHALLENGE_FORMAT
             or challenge.get("snapshot_id") != snapshot_id
             or challenge.get("patch_sha256") != patch_hash
-            or challenge.get("status") not in ("incomplete", "completed_advisory")
+            or challenge.get("status") not in ("incomplete", "completed_advisory", NO_CANDIDATES)
             or not isinstance(challenge.get("outcomes"), list)
-            or len(challenge["outcomes"]) > 8):
+            or len(challenge["outcomes"]) > MAX_CHALLENGES):
         raise HumanVerificationError("Stale or malformed independent challenge")
     known = {item["id"]: item for item in items}
     files = {f["path"]: f for f in manifest["files"]}
@@ -69,16 +71,24 @@ def _challenge_map(challenge, snapshot_id, patch_hash, items, manifest):
         if outcome.get("status") not in ("challenged", "escalate_human"):
             raise HumanVerificationError("Unknown challenge outcome status")
         if outcome["status"] == "challenged":
-            if (outcome.get("challenge_verdict") not in CHALLENGE_VERDICTS
+            if (known[cid]["status"] != "needs_independent_verification"
+                    or outcome.get("challenge_verdict") not in CHALLENGE_VERDICTS
                     or not isinstance(outcome.get("challenger"), str)
                     or outcome["challenger"] in known[cid]["reviewers"]
                     or not isinstance(outcome.get("citations"), list)
                     or not 1 <= len(outcome["citations"]) <= 80):
                 raise HumanVerificationError("Non-independent or unsourced challenge")
+            seen_citations = set()
             for citation in outcome["citations"]:
-                if (not isinstance(citation, dict) or not isinstance(citation.get("source"), dict)):
+                if (not isinstance(citation, dict) or not isinstance(citation.get("source"), dict)
+                        or not isinstance(citation.get("id"), str)
+                        or not CITATION_ID.fullmatch(citation["id"])
+                        or citation["id"] in seen_citations):
                     raise HumanVerificationError("Malformed challenge source")
+                seen_citations.add(citation["id"])
                 source = citation["source"]
+                if not isinstance(source.get("path"), str):
+                    raise HumanVerificationError("Malformed challenge source path")
                 entry = files.get(source.get("path"))
                 if (not entry or source.get("snapshot_id") != snapshot_id
                         or source.get("source_sha256") != entry["sha256"]
@@ -87,10 +97,12 @@ def _challenge_map(challenge, snapshot_id, patch_hash, items, manifest):
                         or not 1 <= source["start_line"] <= source["end_line"] <= entry["line_count"]):
                     raise HumanVerificationError("Stale challenge source evidence")
         results[cid] = outcome
+    if challenge["status"] == NO_CANDIDATES and items:
+        raise HumanVerificationError("Challenge claims an empty candidate queue")
     if challenge["status"] == "completed_advisory" and (
-            len(results) != len([i for i in items if i["status"] == "needs_independent_verification"])
+            not items or len(results) != len(items)
             or any(out["status"] != "challenged" for out in results.values())):
-        raise HumanVerificationError("Challenge claims completion without all eligible candidates")
+        raise HumanVerificationError("Challenge claims completion without all queued candidates")
     return results
 
 
@@ -125,18 +137,9 @@ def adjudicate_human_verification(root: Path, patch: str, report: dict,
     # Re-attest every model-sourced span against the *current* authoritative
     # worktree manifest. A post-investigation report can be tampered with.
     for item in queue["items"]:
-        if item["status"] == "needs_independent_verification":
-            if not item["source_spans"]:
-                raise HumanVerificationError("Source-backed candidate has no validated span")
-            for span in item["source_spans"]:
-                source = files.get(span["path"])
-                if (not source or source["sha256"] != span["sha256"]
-                        or span["path"] != item["path"]
-                        or type(span["start_line"]) is not int
-                        or type(span["end_line"]) is not int
-                        or not 1 <= span["start_line"] <= item["line"]
-                        <= span["end_line"] <= source["line_count"]):
-                    raise HumanVerificationError("Original model source provenance no longer matches")
+        if (item["status"] == "needs_independent_verification"
+                and not source_spans_match_manifest(item, files)):
+            raise HumanVerificationError("Original model source provenance no longer matches")
     model_challenges = _challenge_map(challenge, manifest["snapshot_id"],
                                       patch_hash, queue["items"], manifest)
 

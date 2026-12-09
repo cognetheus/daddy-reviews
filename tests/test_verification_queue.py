@@ -15,12 +15,14 @@ PATCH = """diff --git a/src/check.py b/src/check.py
 """
 
 
-def _run(tmp_path, *, severity="medium", fail=False):
+def _run(tmp_path, *, severity="medium", fail=False, support=None):
     source = tmp_path / "src"
     source.mkdir()
     (source / "check.py").write_text(
         "def check(user):\n    return bool(user)\n", encoding="utf-8"
     )
+    if support == "src/caller.py":
+        (source / "caller.py").write_text("allowed = check(user)\n", encoding="utf-8")
 
     def provider(reviewer, messages):
         if fail:
@@ -30,11 +32,16 @@ def _run(tmp_path, *, severity="medium", fail=False):
                 "tool": "read_file", "path": "src/check.py",
                 "start_line": 1, "end_line": 2,
             }}
+        if support is not None and len(messages) == 3:
+            return {"kind": "tool", "call": {
+                "tool": "read_file", "path": support,
+                "start_line": 1, "end_line": 1,
+            }}
         return {"kind": "final", "findings": [{
             "rule": "AUTH-EMPTY", "path": "src/check.py", "line": 2,
             "claim": "Possible access check regression",
             "evidence": "This boolean check may accept an unexpected identity",
-            "severity": severity, "citations": ["E1"],
+            "severity": severity, "citations": ["E1", "E2"] if support else ["E1"],
         }]}
 
     return investigate_with_specialists(
@@ -112,3 +119,89 @@ def test_stable_ids_and_source_provenance(tmp_path):
     assert a == b
     assert len(a["items"][0]["id"]) == 24
     assert a["snapshot_id"] == result["snapshot_id"]
+
+
+@pytest.mark.parametrize("support", ["src/caller.py", "src/check.py"])
+def test_changed_line_anchor_preserves_supporting_citation(tmp_path, support):
+    result = _run(tmp_path, support=support)
+    finding = result["model_findings"][0]
+    assert finding["citations"] == ["E1", "E2"]
+    item = result["verification_queue"]["items"][0]
+    assert item["status"] == "needs_independent_verification"
+    assert {
+        (span["path"], span["start_line"], span["end_line"], span["sha256"])
+        for span in item["source_spans"]
+    } == {
+        (source["path"], source["start_line"], source["end_line"], source["source_sha256"])
+        for citation in finding["source_evidence"]
+        for source in [citation["source"]]
+    }
+
+
+def test_supporting_citation_alone_cannot_replace_changed_line_anchor(tmp_path):
+    report = _run(tmp_path, support="src/caller.py")
+    finding = report["model_findings"][0]
+    finding["source_evidence"].pop(0)
+    finding["citations"].pop(0)
+    item = build_verification_queue(report)["items"][0]
+    assert item["reason"] == "invalid_source_provenance"
+    assert item["source_spans"] == []
+
+
+@pytest.mark.parametrize("bad_id", ["E0", "E01", "foreign", "E1\n", ["E1"]])
+def test_malformed_host_citation_id_is_escalated(tmp_path, bad_id):
+    report = _run(tmp_path)
+    finding = report["model_findings"][0]
+    finding["citations"] = [bad_id]
+    finding["source_evidence"][0]["id"] = bad_id
+    item = build_verification_queue(report)["items"][0]
+    assert item["reason"] == "invalid_source_provenance"
+    assert item["source_spans"] == []
+
+
+@pytest.mark.parametrize("tamper", [
+    {"path": "../outside.py"}, {"path": "/outside.py"},
+    {"path": "src/../other.py"}, {"path": "C:/outside.py"},
+    {"path": "src\\outside.py"},
+    {"start_line": 0}, {"end_line": -1}, {"start_line": True},
+    {"source_sha256": "X" * 64}, {"snapshot_id": "different-snapshot"},
+])
+def test_malformed_supporting_citation_invalidates_candidate(tmp_path, tamper):
+    report = _run(tmp_path, support="src/caller.py")
+    finding = report["model_findings"][0]
+    finding["source_evidence"][1]["source"].update(tamper)
+    item = build_verification_queue(report)["items"][0]
+    assert item["reason"] == "invalid_source_provenance"
+    assert item["source_spans"] == []
+
+
+def test_anchor_rejects_zero_start_line_even_when_range_overlaps(tmp_path):
+    report = _run(tmp_path)
+    report["model_findings"][0]["source_evidence"][0]["source"]["start_line"] = 0
+    item = build_verification_queue(report)["items"][0]
+    assert item["reason"] == "invalid_source_provenance"
+
+
+def test_finding_path_cannot_escape_repository_even_with_matching_anchor(tmp_path):
+    report = _run(tmp_path)
+    finding = report["model_findings"][0]
+    finding["path"] = "../outside.py"
+    finding["source_evidence"][0]["source"]["path"] = "../outside.py"
+    with pytest.raises(ValueError, match="Malformed or unbounded finding"):
+        build_verification_queue(report)
+
+
+@pytest.mark.parametrize("malformed_ids", [
+    (["E1", "E1"], ["E1", "E2"]),
+    (["E1", "E2"], ["E1", "E1"]),
+    (["E1", "E3"], ["E1", "E2"]),
+])
+def test_citation_ids_must_match_unique_source_records(tmp_path, malformed_ids):
+    report = _run(tmp_path, support="src/caller.py")
+    finding = report["model_findings"][0]
+    finding["citations"], record_ids = malformed_ids
+    for record, citation_id in zip(finding["source_evidence"], record_ids):
+        record["id"] = citation_id
+    item = build_verification_queue(report)["items"][0]
+    assert item["reason"] == "invalid_source_provenance"
+    assert item["source_spans"] == []

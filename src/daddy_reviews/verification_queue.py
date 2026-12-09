@@ -1,19 +1,24 @@
 """R8.04a: deterministic, non-authoritative verification and escalation queue.
 
-Source evidence proves provenance, never the claimed defect. This module does
-not accept model-produced verification verdicts, execute reviewed code, or
-authorize publication/merge blocking.
+The queue validates citation structure and snapshot linkage. Consumers with
+the source manifest can also check that the referenced files and ranges match.
+The findings and citations remain advisory.
 """
 from __future__ import annotations
 
 import hashlib
 import json
+from pathlib import PureWindowsPath
+import re
+
+from .semantic_contracts import _hash, _safe_path
 
 FORMAT = "daddy-reviews-verification-queue-v1"
 MAX_FINDINGS = 48
 MAX_RUNS = 6
 MAX_TEXT = 3000
 SEVERITIES = {"suggestion", "low", "medium", "high", "critical"}
+CITATION_ID = re.compile(r"E[1-9][0-9]*\Z")
 
 
 def _digest(value: object) -> str:
@@ -26,11 +31,62 @@ def _safe_text(value: object, limit: int = MAX_TEXT) -> bool:
     return isinstance(value, str) and 0 < len(value) <= limit
 
 
+def _repository_path(value: object) -> bool:
+    return _safe_path(value) and not PureWindowsPath(value).drive
+
+
+def _finding_source_spans(finding: dict, snapshot: str) -> set[tuple] | None:
+    evidence = finding.get("source_evidence")
+    cited = finding.get("citations")
+    if (finding.get("verification") != "unverified"
+            or finding.get("changed") is not True
+            or not isinstance(evidence, list) or not 1 <= len(evidence) <= 6
+            or not isinstance(cited, list) or len(cited) != len(evidence)
+            or any(not _safe_text(cid, 32) or not CITATION_ID.fullmatch(cid) for cid in cited)
+            or len(set(cited)) != len(cited)):
+        return None
+
+    unused = set(cited)
+    spans = set()
+    for record in evidence:
+        if not isinstance(record, dict) or set(record) != {"id", "source"}:
+            return None
+        eid, source = record["id"], record["source"]
+        if not isinstance(eid, str) or eid not in unused or not isinstance(source, dict):
+            return None
+        path, sha = source.get("path"), source.get("source_sha256")
+        start, end = source.get("start_line"), source.get("end_line")
+        if (source.get("snapshot_id") != snapshot or not _repository_path(path)
+                or not _hash(sha) or type(start) is not int or type(end) is not int
+                or not 1 <= start <= end):
+            return None
+        unused.remove(eid)
+        spans.add((path, sha, start, end))
+
+    if any(path == finding["path"] and start <= finding["line"] <= end
+           for path, _, start, end in spans):
+        return spans
+    return None
+
+
+def source_spans_match_manifest(item: dict, files: dict) -> bool:
+    """Check the queue's validated spans against an authoritative file index."""
+    spans = item["source_spans"]
+    for span in spans:
+        entry = files.get(span["path"])
+        if (entry is None or entry["sha256"] != span["sha256"]
+                or span["end_line"] > entry["line_count"]):
+            return False
+    return bool(spans)
+
+
 def build_verification_queue(report: dict) -> dict:
     """Build bounded human work items from an R8.02 investigation report.
 
     All evidence IDs are scoped to the originating reviewer. A malformed
-    provenance record is escalated as invalid evidence, never upgraded.
+    provenance record is escalated as invalid evidence. Each finding needs at
+    least one changed-line anchor. Valid supporting spans may refer to other
+    locations in the same snapshot.
     """
     if not isinstance(report, dict) or report.get("format") != "daddy-reviews-agent-investigation-v1":
         raise ValueError("Expected an R8 specialist investigation report")
@@ -38,8 +94,7 @@ def build_verification_queue(report: dict) -> dict:
     patch = report.get("patch_sha256")
     findings = report.get("model_findings")
     runs = report.get("reviewer_runs")
-    if (not _safe_text(snapshot, 128) or not isinstance(patch, str)
-            or len(patch) != 64 or any(c not in "0123456789abcdef" for c in patch)
+    if (not _safe_text(snapshot, 128) or not _hash(patch)
             or not isinstance(findings, list) or len(findings) > MAX_FINDINGS
             or not isinstance(runs, list) or len(runs) > MAX_RUNS):
         raise ValueError("Unbounded or malformed investigation report")
@@ -60,7 +115,8 @@ def build_verification_queue(report: dict) -> dict:
             finding.get("path"), finding.get("line"),
             finding.get("rule"), finding.get("reviewer")
         )
-        if (not _safe_text(path, 512) or type(line) is not int or line < 1
+        if (not _safe_text(path, 512) or not _repository_path(path)
+                or type(line) is not int or line < 1
                 or not _safe_text(rule, 120) or reviewer not in runs_by_name
                 or not _safe_text(finding.get("claim"))
                 or not _safe_text(finding.get("evidence"))
@@ -75,38 +131,11 @@ def build_verification_queue(report: dict) -> dict:
         provenance_valid = True
         sources = set()
         for finding in members:
-            evidence = finding.get("source_evidence")
-            cited = finding.get("citations")
-            if (finding.get("verification") != "unverified"
-                    or finding.get("changed") is not True
-                    or not isinstance(evidence, list) or not 1 <= len(evidence) <= 6
-                    or not isinstance(cited, list) or len(cited) != len(evidence)):
+            spans = _finding_source_spans(finding, snapshot)
+            if spans is None:
                 provenance_valid = False
-                continue
-            used = set()
-            for record in evidence:
-                if not isinstance(record, dict) or set(record) != {"id", "source"}:
-                    provenance_valid = False
-                    continue
-                source = record["source"]
-                eid = record["id"]
-                if (not _safe_text(eid, 32) or eid not in cited or eid in used
-                        or not isinstance(source, dict)
-                        or source.get("snapshot_id") != snapshot
-                        or source.get("path") != path
-                        or type(source.get("start_line")) is not int
-                        or type(source.get("end_line")) is not int
-                        or not source["start_line"] <= line <= source["end_line"]
-                        or not isinstance(source.get("source_sha256"), str)
-                        or len(source["source_sha256"]) != 64
-                        or any(c not in "0123456789abcdef" for c in source["source_sha256"])):
-                    provenance_valid = False
-                    continue
-                used.add(eid)
-                sources.add((path, source["source_sha256"],
-                             source["start_line"], source["end_line"]))
-            if len(used) != len(cited):
-                provenance_valid = False
+                break
+            sources.update(spans)
 
         severities = sorted({m["severity"] for m in members})
         reason = ("invalid_source_provenance" if not provenance_valid

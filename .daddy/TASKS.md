@@ -23,6 +23,12 @@ All tasks initially not-started unless STATE says otherwise. Phase IDs stable; d
 | M17 evaluation engineer | incremental M00; final M16 | M17.1 repeat comparable pinned baseline; M17.2 analyzer-only/native/semantic/hybrid/challenger ablations; M17.3 authorized CodeRabbit/Sourcery comparator; M17.4 holdout public/private repeated blind adjudication; M17.5 compare engineering workflow success vs standalone plugins | eval harness/reports, STATE | T17/G5; no replacement claim on failure |
 | M18 maintainer | M17 | M18.1 security/negative/performance and compatibility hardening; M18.2 real opt-in project pilot; M18.3 documentation/support and rollback drill; M18.4 acceptance ledger and explicit release approval | tests/, docs/, release artifact, STATE | T18/G5; rollback release |
 ## Task record
+### M02.3 citation and diff path slice
+- Status **verified for AUD-003/AUD-007**; M02 phase remains **in-progress**. DS-012/DR-001, T01/T18; [contract](M02_CITATION_DIFF_CONTRACT.md), [red/green/full evidence](evidence/m02/README.md). Base d388a27.
+- Files: diff.py, verification_queue.py, investigative_agents.py, independent_challenge.py, human_resolution.py and four regression test files. 51 additional tests; focused 129 passed; full 806 passed/6 skipped, exit 0.
+- Independent path review identified unbounded candidate allocation, fixed and regression-tested. Parent citation review added malformed human evidence checks; upstream incomplete reports already reject before inference. Empty or excluded candidates no longer masquerade as completed challenges.
+- Rollback: revert this slice. Git filenames with non-UTF-8 bytes and excessive ambiguity fail closed. Model roles do not establish statistical independence. AUD-001 and M09A native runtime scopes remain next.
+
 ### M01/M03 bounded discovery slice
 - Status **in-progress**, with initial research and host evidence verified. [M01 artifacts](evidence/m01/README.md) pin the intended public corpus and reuse the existing TypeScript compiler (31 passed/1 skip). Source intake, blind label validation and comparisons remain pending.
 - [M03 artifacts](evidence/m03/README.md): source-level capability inventory for eight provider/version/host entries, three requested plugin package installs, GitHub read access and actual tool-free Claude host smoke. M03.1/2 partially verified; missing live catalogs/runtime operations explicit. No M03.5 product router completion claimed.

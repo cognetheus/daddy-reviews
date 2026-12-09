@@ -20,7 +20,7 @@ from .investigative_agents import (
     _tool_request, _validated_source_span,
 )
 from .semantic_contracts import capture_worktree, verify_worktree
-from .verification_queue import build_verification_queue
+from .verification_queue import build_verification_queue, source_spans_match_manifest
 
 FORMAT = "daddy-reviews-independent-challenge-v1"
 MAX_CHALLENGES = 8
@@ -28,6 +28,7 @@ MAX_ROUNDS = 3
 MAX_TOOLS = 2
 MAX_REASON = 1200
 VERDICTS = frozenset({"supported", "refuted", "uncertain"})
+NO_CANDIDATES = "no_candidates_not_proof_of_clean"
 
 
 
@@ -86,17 +87,20 @@ def local_challenge_provider(model: str, base_url: str = "http://127.0.0.1:11434
 
 def challenge_findings(root: Path, patch: str, report: dict,
                        provider: Callable[[str, list[dict]], dict],
-                       *, reviewer: str = "code-quality",
+                       *, reviewer: str | None = None,
                        allowed_tools=(), max_challenges: int = 4) -> dict:
     """Independently challenge source-backed findings; never confirm/delete any.
 
     Provider must explicitly opt in to model inference. Failures fail closed.
     Each hypothesis has a fresh tool session and citation namespace. A
     challenger who authored the original finding is disallowed for that item.
+    By default, select the first available specialist who did not author it.
+    Excluded and budget-deferred candidates appear in ``unattempted``.
     """
     if (not callable(provider) or not isinstance(patch, str)
             or not 0 < len(patch.encode("utf-8")) <= 24_000
-            or reviewer not in SPECIALISTS or type(max_challenges) is not int
+            or (reviewer is not None and (not isinstance(reviewer, str) or reviewer not in SPECIALISTS))
+            or type(max_challenges) is not int
             or not 1 <= max_challenges <= MAX_CHALLENGES):
         raise AgentRuntimeError("Invalid independent challenge input or limits")
     granted = frozenset(allowed_tools)
@@ -113,13 +117,27 @@ def challenge_findings(root: Path, patch: str, report: dict,
             or manifest["snapshot_id"] != report["snapshot_id"]):
         raise AgentRuntimeError("Challenge source snapshot changed")
     changed = _changed_added_lines(patch, root, manifest)
-    eligible = [item for item in queue["items"]
-                if item["status"] == "needs_independent_verification"]
+    items = queue["items"]
+    files = {entry["path"]: entry for entry in manifest["files"]}
+    eligible = []
+    unattempted = []
+    for item in items:
+        if item["status"] != "needs_independent_verification":
+            unattempted.append(_unavailable(item, item["reason"]))
+        elif not source_spans_match_manifest(item, files):
+            unattempted.append(_unavailable(item, "invalid_source_provenance"))
+        else:
+            eligible.append(item)
+    deferred = eligible[max_challenges:]
+    unattempted.extend(_unavailable(item, "challenge_budget_exhausted") for item in deferred)
     outcomes = []
+    challengers = {reviewer} if reviewer is not None else set()
     for item in eligible[:max_challenges]:
-        if reviewer in item["reviewers"]:
+        selected = reviewer or next((name for name in SPECIALISTS if name not in item["reviewers"]), None)
+        if selected is None or selected in item["reviewers"]:
             outcomes.append(_unavailable(item, "not_independent"))
             continue
+        challengers.add(selected)
         if item["line"] not in changed.get(item["path"], set()):
             outcomes.append(_unavailable(item, "changed_line_mismatch"))
             continue
@@ -160,7 +178,7 @@ def challenge_findings(root: Path, patch: str, report: dict,
             try:
                 if len(json.dumps(messages, ensure_ascii=False).encode("utf-8")) > MAX_REQUEST_BYTES - 8000:
                     raise AgentRuntimeError("Challenge model context exceeded ceiling")
-                turn = provider(reviewer, messages)
+                turn = provider(selected, messages)
                 if not isinstance(turn, dict) or "_usage" in turn:
                     # A provider transport usage envelope may be appended by
                     # local_investigation_provider; strip only this one field.
@@ -184,7 +202,7 @@ def challenge_findings(root: Path, patch: str, report: dict,
                         "candidate_id": item["id"], "status": "challenged",
                         "challenge_verdict": turn["verdict"],
                         "reason": turn["reason"].strip(),
-                        "challenger": reviewer, "citations": [
+                        "challenger": selected, "citations": [
                             {"id": cid, "source": registry[cid]} for cid in citations
                         ], "tool_calls": len(audit), "audit": audit,
                         "verification": "unverified", "publication": "none",
@@ -226,15 +244,19 @@ def challenge_findings(root: Path, patch: str, report: dict,
         if not verify_worktree(root, manifest)["verified"]:
             outcome = _unavailable(item, "stale_snapshot")
         outcomes.append(outcome)
+    challenged_count = sum(outcome["status"] == "challenged" for outcome in outcomes)
+    unresolved_count = len(items) - challenged_count
     return {
         "format": FORMAT, "snapshot_id": manifest["snapshot_id"],
-        "patch_sha256": report["patch_sha256"], "challenger": reviewer,
-        "status": "incomplete" if len(eligible) > max_challenges
-                  or any(o["status"] != "challenged" for o in outcomes)
+        "patch_sha256": report["patch_sha256"],
+        "challenger": next(iter(challengers)) if len(challengers) == 1 else None,
+        "status": NO_CANDIDATES if not items else "incomplete" if unresolved_count
                   else "completed_advisory",
-        "outcomes": outcomes,
+        "outcomes": outcomes, "unattempted": unattempted,
+        "candidate_count": len(items), "excluded_count": len(items) - len(eligible),
         "eligible_count": len(eligible), "processed_count": len(outcomes),
-        "remaining_count": max(0, len(eligible) - max_challenges),
+        "remaining_count": len(deferred), "challenged_count": challenged_count,
+        "unresolved_count": unresolved_count,
         "confirmed_findings": 0, "merge_action": "none",
         "github_publication": "none",
         "policy": "Challenger verdicts are advisory, not independent test execution or human proof.",

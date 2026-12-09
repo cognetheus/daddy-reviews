@@ -12,7 +12,6 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 import hashlib
 import json
 from pathlib import Path
-import re
 from time import perf_counter
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, build_opener
@@ -25,7 +24,7 @@ from .agents import (
 from .diff import HUNK, parse_diff
 from .investigation import InvestigationError, InvestigationSession, ToolRequest, TOOLS
 from .review import review_patch
-from .verification_queue import build_verification_queue
+from .verification_queue import CITATION_ID, build_verification_queue
 from .semantic_contracts import _safe_path, capture_worktree, verify_worktree
 
 FORMAT = "daddy-reviews-agent-investigation-v1"
@@ -49,8 +48,9 @@ PROTOCOL = (
     '{"kind":"final","findings":[{"rule":"RULE","path":"src/file.py",'
     '"line":1,"claim":"specific failure","evidence":"why it breaks",'
     '"severity":"medium","citations":["E1"]}]}. '
-    "Your finding line MUST be a changed added line; citations MUST be exact "
-    "host-issued evidence IDs that overlap that line in the same file. "
+    "Your finding line MUST be a changed added line. Cite exact host-issued "
+    "evidence IDs. At least one citation MUST overlap that line in the same "
+    "file. Other citations may support the finding from the same snapshot. "
     "Never assert verification, publish comments, approve or block merges. "
     "When no source-backed issue exists, return empty findings. "
     "No prose, markdown, extra fields or additional tool actions."
@@ -59,7 +59,6 @@ ALLOWED_REQUEST_FIELDS = frozenset({
     "tool", "path", "symbol", "route", "method", "start_line",
     "end_line", "limit", "depth",
 })
-CITATION_ID = re.compile(r"E[1-9][0-9]*\Z")
 
 
 def local_investigation_provider(model: str, base_url: str = "http://127.0.0.1:11434",

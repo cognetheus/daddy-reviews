@@ -25,20 +25,25 @@ PATCH = (
 LOG = b"collected by human-controlled CI\nObserved authorization mismatch\n"
 
 
-def _original(root):
+def _original(root, *, supporting=False):
     source = root / "src/auth.py"
     source.parent.mkdir(parents=True)
     source.write_text("def authorize(user):\n    return bool(user)\n", encoding="utf-8")
+    if supporting:
+        (root / "src/access_policy.py").write_text("allowed = authorize(user)\n", encoding="utf-8")
 
     def provider(reviewer, messages):
         if len(messages) == 1:
             return {"kind": "tool", "call": {"tool": "read_file",
                      "path": "src/auth.py", "start_line": 1, "end_line": 2}}
+        if supporting and len(messages) == 3:
+            return {"kind": "tool", "call": {"tool": "read_file",
+                     "path": "src/access_policy.py", "start_line": 1, "end_line": 1}}
         return {"kind": "final", "findings": [{
             "rule": "AUTH-BOOL", "path": "src/auth.py", "line": 2,
             "claim": "Truthy strings might bypass authorization",
             "evidence": "Role checks are absent in the function",
-            "severity": "high", "citations": ["E1"],
+            "severity": "high", "citations": ["E1", "E2"] if supporting else ["E1"],
         }]}
     report = investigate_with_specialists(
         root, PATCH, provider, reviewers=("security",),
@@ -92,7 +97,8 @@ def _signed(report, key_id, reviewer, private, *, decision="confirm",
         "candidate_digest": candidate_digest(report, item["id"]),
         "snapshot_id": report["snapshot_id"],
         "patch_sha256": report["patch_sha256"],
-        "source_sha256": item["source_spans"][0]["sha256"],
+        "source_sha256": next(span["sha256"] for span in item["source_spans"]
+                              if span["path"] == item["path"]),
         "reviewer_id": reviewer, "key_id": key_id,
         "signed_at": "2026-11-05T19:30:00Z",
         "decision": decision,
@@ -296,3 +302,62 @@ def test_report_without_human_artifacts_not_clean_proof(scenario):
     assert result["decisions"][0]["status"] == "awaiting_human_verification"
     assert result["resolved_count"] == 0
     assert result["confirmed_findings"] == 0
+
+
+def test_signed_human_receipts_allow_manifest_bound_supporting_file(tmp_path):
+    report = _original(tmp_path, supporting=True)
+    alice, ta = _key("alice")
+    bob, tb = _key("bob")
+    trusted = {"alice-key": ta, "bob-key": tb}
+    logs = {hashlib.sha256(LOG).hexdigest(): LOG}
+    item = report["verification_queue"]["items"][0]
+    assert item["status"] == "needs_independent_verification"
+    assert item["source_spans"][0]["path"] == "src/access_policy.py"
+    records = _records(report, {"alice": alice, "bob": bob})
+
+    result = adjudicate_human_verification(tmp_path, PATCH, report, records, trusted, logs)
+    assert result["decisions"][0]["status"] == "human_attested_confirmed"
+    assert result["confirmed_findings"] == 0
+
+
+def test_human_adjudication_revalidates_supporting_file_hash(tmp_path):
+    report = _original(tmp_path, supporting=True)
+    report["model_findings"][0]["source_evidence"][1]["source"]["source_sha256"] = "0" * 64
+    with pytest.raises(HumanVerificationError, match="Original model source provenance"):
+        adjudicate_human_verification(tmp_path, PATCH, report, [], {}, {})
+
+
+def test_human_adjudication_rejects_advisory_completion_that_omits_excluded_item(scenario):
+    root, report, _, _, logs = scenario
+    challenge = _challenge(root, report, "uncertain")
+    invalid = dict(report["model_findings"][0], rule="INVALID", citations=[])
+    report["model_findings"].append(invalid)
+    with pytest.raises(HumanVerificationError, match="claims completion"):
+        adjudicate_human_verification(root, PATCH, report, [], {}, logs, challenge=challenge)
+
+
+def test_human_adjudication_accepts_explicit_no_challenge_candidates(scenario):
+    root, report, _, _, logs = scenario
+    report["model_findings"] = []
+    challenge = {
+        "format": "daddy-reviews-independent-challenge-v1",
+        "status": "no_candidates_not_proof_of_clean", "outcomes": [],
+        "snapshot_id": report["snapshot_id"], "patch_sha256": report["patch_sha256"],
+    }
+    result = adjudicate_human_verification(root, PATCH, report, [], {}, logs, challenge=challenge)
+    assert result["status"] == "no_candidates_not_proof_of_clean"
+
+
+@pytest.mark.parametrize("tamper", ["duplicate", "invalid_id", "nonstring_path"])
+def test_human_rejects_malformed_challenge_citation_identifiers(scenario, tamper):
+    root, report, _, _, logs = scenario
+    challenge = _challenge(root, report, "uncertain")
+    citations = challenge["outcomes"][0]["citations"]
+    if tamper == "duplicate":
+        citations.append(copy.deepcopy(citations[0]))
+    elif tamper == "invalid_id":
+        citations[0]["id"] = "not-an-evidence-id"
+    else:
+        citations[0]["source"]["path"] = []
+    with pytest.raises(HumanVerificationError):
+        adjudicate_human_verification(root, PATCH, report, [], {}, logs, challenge=challenge)

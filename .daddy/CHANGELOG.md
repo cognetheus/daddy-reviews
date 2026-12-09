@@ -4,3 +4,6 @@
 - 2026-12-08: consolidated PR #2 and historical pilot PR #1 into main; incremental-edge-cache already integrated. No branch deletion.
 - 2026-12-08: added suite integration charter, repo-local Daddy suite router and AGENTS.md (e68c801).
 - 2026-12-08: consolidate review P0-P8 and suite S0-S7 into .daddy master plan, requirements, architecture, research, capability matrix, decisions, tasks, tests, acceptance and state. Reorder M09A before semantic infrastructure; keep old docs as references. No product runtime implementation or test results claimed.
+
+## 2026-12-09 — M02 citation and diff contracts
+AUD-003/AUD-007 repaired with source-manifest revalidation, explicit unresolved challenge coverage, Git quoting/space handling and bounded header parsing. 806 passed/6 skipped; 51 added regressions. See M02_CITATION_DIFF_CONTRACT.md and evidence/m02. User authorized Conventional Commit checkpoints and pushing through the Cognetheus SSH alias, without co-author trailers. AUD-001 remains open.

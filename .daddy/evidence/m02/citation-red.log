@@ -1,0 +1,162 @@
+Base: d388a278cb8bd11dcb26fb5418964ec983245057 (test changes only)
+Command: .venv/bin/pytest -q --tb=short tests/test_verification_queue.py tests/test_independent_challenge.py tests/test_human_resolution.py tests/test_challenge_transport.py
+.......FF.FFFF...........FF...........FFFFFFFF.............FFFF.         [100%]
+=================================== FAILURES ===================================
+____ test_changed_line_anchor_preserves_supporting_citation[src/caller.py] _____
+tests/test_verification_queue.py:130: in test_changed_line_anchor_preserves_supporting_citation
+    assert item["status"] == "needs_independent_verification"
+E   AssertionError: assert 'escalate_human' == 'needs_indepe..._verification'
+E     
+E     - needs_independent_verification
+E     + escalate_human
+_____ test_changed_line_anchor_preserves_supporting_citation[src/check.py] _____
+tests/test_verification_queue.py:130: in test_changed_line_anchor_preserves_supporting_citation
+    assert item["status"] == "needs_independent_verification"
+E   AssertionError: assert 'escalate_human' == 'needs_indepe..._verification'
+E     
+E     - needs_independent_verification
+E     + escalate_human
+_______________ test_malformed_host_citation_id_is_escalated[E0] _______________
+tests/test_verification_queue.py:158: in test_malformed_host_citation_id_is_escalated
+    assert item["reason"] == "invalid_source_provenance"
+E   AssertionError: assert 'independent_...tion_required' == 'invalid_source_provenance'
+E     
+E     - invalid_source_provenance
+E     + independent_verification_required
+______________ test_malformed_host_citation_id_is_escalated[E01] _______________
+tests/test_verification_queue.py:158: in test_malformed_host_citation_id_is_escalated
+    assert item["reason"] == "invalid_source_provenance"
+E   AssertionError: assert 'independent_...tion_required' == 'invalid_source_provenance'
+E     
+E     - invalid_source_provenance
+E     + independent_verification_required
+____________ test_malformed_host_citation_id_is_escalated[foreign] _____________
+tests/test_verification_queue.py:158: in test_malformed_host_citation_id_is_escalated
+    assert item["reason"] == "invalid_source_provenance"
+E   AssertionError: assert 'independent_...tion_required' == 'invalid_source_provenance'
+E     
+E     - invalid_source_provenance
+E     + independent_verification_required
+______________ test_malformed_host_citation_id_is_escalated[E1\n] ______________
+tests/test_verification_queue.py:158: in test_malformed_host_citation_id_is_escalated
+    assert item["reason"] == "invalid_source_provenance"
+E   AssertionError: assert 'independent_...tion_required' == 'invalid_source_provenance'
+E     
+E     - invalid_source_provenance
+E     + independent_verification_required
+_________ test_anchor_rejects_zero_start_line_even_when_range_overlaps _________
+tests/test_verification_queue.py:182: in test_anchor_rejects_zero_start_line_even_when_range_overlaps
+    assert item["reason"] == "invalid_source_provenance"
+E   AssertionError: assert 'independent_...tion_required' == 'invalid_source_provenance'
+E     
+E     - invalid_source_provenance
+E     + independent_verification_required
+_____ test_finding_path_cannot_escape_repository_even_with_matching_anchor _____
+tests/test_verification_queue.py:190: in test_finding_path_cannot_escape_repository_even_with_matching_anchor
+    with pytest.raises(ValueError, match="Malformed or unbounded finding"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE ValueError
+__ test_automatic_challenger_uses_a_distinct_specialist_per_candidate[False] ___
+tests/test_independent_challenge.py:201: in test_automatic_challenger_uses_a_distinct_specialist_per_candidate
+    assert calls == [
+E   AssertionError: assert [('AUTH-SECUR...-quality', 3)] == [('AUTH-CODE-...-quality', 3)]
+E     
+E     At index 0 diff: ('AUTH-SECURITY', 'code-quality', 1) != ('AUTH-CODE-QUALITY', 'security', 1)
+E     Right contains 2 more items, first extra item: ('AUTH-SECURITY', 'code-quality', 1)
+E     Use -v to get more diff
+___ test_automatic_challenger_uses_a_distinct_specialist_per_candidate[True] ___
+tests/test_independent_challenge.py:201: in test_automatic_challenger_uses_a_distinct_specialist_per_candidate
+    assert calls == [
+E   AssertionError: assert [] == [('AUTH-CODE-...-quality', 3)]
+E     
+E     Right contains 4 more items, first extra item: ('AUTH-CODE-QUALITY', 'security', 1)
+E     Use -v to get more diff
+_______ test_excluded_candidates_are_visible_when_none_can_be_challenged _______
+tests/test_independent_challenge.py:219: in test_excluded_candidates_are_visible_when_none_can_be_challenged
+    assert result["status"] == "incomplete"
+E   AssertionError: assert 'completed_advisory' == 'incomplete'
+E     
+E     - incomplete
+E     + completed_advisory
+____ test_exclusions_and_budget_deferrals_are_visible_in_partial_challenge _____
+tests/test_independent_challenge.py:244: in test_exclusions_and_budget_deferrals_are_visible_in_partial_challenge
+    assert result["candidate_count"] == 3
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'candidate_count'
+____ test_challenge_revalidates_original_support_against_manifest[tamper0] _____
+tests/test_independent_challenge.py:262: in test_challenge_revalidates_original_support_against_manifest
+    assert item["status"] == "needs_independent_verification"
+E   AssertionError: assert 'escalate_human' == 'needs_indepe..._verification'
+E     
+E     - needs_independent_verification
+E     + escalate_human
+____ test_challenge_revalidates_original_support_against_manifest[tamper1] _____
+tests/test_independent_challenge.py:262: in test_challenge_revalidates_original_support_against_manifest
+    assert item["status"] == "needs_independent_verification"
+E   AssertionError: assert 'escalate_human' == 'needs_indepe..._verification'
+E     
+E     - needs_independent_verification
+E     + escalate_human
+____ test_challenge_revalidates_original_support_against_manifest[tamper2] _____
+tests/test_independent_challenge.py:262: in test_challenge_revalidates_original_support_against_manifest
+    assert item["status"] == "needs_independent_verification"
+E   AssertionError: assert 'escalate_human' == 'needs_indepe..._verification'
+E     
+E     - needs_independent_verification
+E     + escalate_human
+_________ test_genuine_empty_investigation_has_no_challenge_completion _________
+tests/test_independent_challenge.py:277: in test_genuine_empty_investigation_has_no_challenge_completion
+    assert result["status"] == "no_candidates_not_proof_of_clean"
+E   AssertionError: assert 'completed_advisory' == 'no_candidate...roof_of_clean'
+E     
+E     - no_candidates_not_proof_of_clean
+E     + completed_advisory
+_______ test_signed_human_receipts_allow_manifest_bound_supporting_file ________
+tests/test_human_resolution.py:314: in test_signed_human_receipts_allow_manifest_bound_supporting_file
+    assert item["status"] == "needs_independent_verification"
+E   AssertionError: assert 'escalate_human' == 'needs_indepe..._verification'
+E     
+E     - needs_independent_verification
+E     + escalate_human
+___________ test_human_adjudication_revalidates_supporting_file_hash ___________
+tests/test_human_resolution.py:326: in test_human_adjudication_revalidates_supporting_file_hash
+    with pytest.raises(HumanVerificationError, match="Original model source provenance"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE HumanVerificationError
+_ test_human_adjudication_rejects_advisory_completion_that_omits_excluded_item _
+tests/test_human_resolution.py:335: in test_human_adjudication_rejects_advisory_completion_that_omits_excluded_item
+    with pytest.raises(HumanVerificationError, match="claims completion"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE HumanVerificationError
+_______ test_human_adjudication_accepts_explicit_no_challenge_candidates _______
+tests/test_human_resolution.py:347: in test_human_adjudication_accepts_explicit_no_challenge_candidates
+    result = adjudicate_human_verification(root, PATCH, report, [], {}, logs, challenge=challenge)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/daddy_reviews/human_resolution.py:140: in adjudicate_human_verification
+    model_challenges = _challenge_map(challenge, manifest["snapshot_id"],
+src/daddy_reviews/human_resolution.py:59: in _challenge_map
+    raise HumanVerificationError("Stale or malformed independent challenge")
+E   daddy_reviews.human_attestation.HumanVerificationError: Stale or malformed independent challenge
+=========================== short test summary info ============================
+FAILED tests/test_verification_queue.py::test_changed_line_anchor_preserves_supporting_citation[src/caller.py]
+FAILED tests/test_verification_queue.py::test_changed_line_anchor_preserves_supporting_citation[src/check.py]
+FAILED tests/test_verification_queue.py::test_malformed_host_citation_id_is_escalated[E0]
+FAILED tests/test_verification_queue.py::test_malformed_host_citation_id_is_escalated[E01]
+FAILED tests/test_verification_queue.py::test_malformed_host_citation_id_is_escalated[foreign]
+FAILED tests/test_verification_queue.py::test_malformed_host_citation_id_is_escalated[E1\n]
+FAILED tests/test_verification_queue.py::test_anchor_rejects_zero_start_line_even_when_range_overlaps
+FAILED tests/test_verification_queue.py::test_finding_path_cannot_escape_repository_even_with_matching_anchor
+FAILED tests/test_independent_challenge.py::test_automatic_challenger_uses_a_distinct_specialist_per_candidate[False]
+FAILED tests/test_independent_challenge.py::test_automatic_challenger_uses_a_distinct_specialist_per_candidate[True]
+FAILED tests/test_independent_challenge.py::test_excluded_candidates_are_visible_when_none_can_be_challenged
+FAILED tests/test_independent_challenge.py::test_exclusions_and_budget_deferrals_are_visible_in_partial_challenge
+FAILED tests/test_independent_challenge.py::test_challenge_revalidates_original_support_against_manifest[tamper0]
+FAILED tests/test_independent_challenge.py::test_challenge_revalidates_original_support_against_manifest[tamper1]
+FAILED tests/test_independent_challenge.py::test_challenge_revalidates_original_support_against_manifest[tamper2]
+FAILED tests/test_independent_challenge.py::test_genuine_empty_investigation_has_no_challenge_completion
+FAILED tests/test_human_resolution.py::test_signed_human_receipts_allow_manifest_bound_supporting_file
+FAILED tests/test_human_resolution.py::test_human_adjudication_revalidates_supporting_file_hash
+FAILED tests/test_human_resolution.py::test_human_adjudication_rejects_advisory_completion_that_omits_excluded_item
+FAILED tests/test_human_resolution.py::test_human_adjudication_accepts_explicit_no_challenge_candidates
+20 failed, 44 passed in 1.04s
+Exit code: 1

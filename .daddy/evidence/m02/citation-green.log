@@ -1,0 +1,6 @@
+Base: d388a278cb8bd11dcb26fb5418964ec983245057 (citation repair working tree)
+Command: .venv/bin/pytest -q --tb=short tests/test_verification_queue.py tests/test_independent_challenge.py tests/test_human_resolution.py tests/test_challenge_transport.py tests/test_investigative_agents.py tests/test_operator_artifacts.py tests/test_real_repository_intake.py
+........................................................................ [ 69%]
+...............................                                          [100%]
+103 passed in 3.29s
+Exit code: 0

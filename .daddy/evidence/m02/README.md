@@ -14,3 +14,17 @@ Source baseline: `2e286379b12f100158a854cc5c1254dffc77ef7e`; working changes are
 Observable behavior: unknown existing contents are preserved; cache misses still compute from source and report persistence refusal. Recognizable damaged cache envelopes may be rebuilt, with data treated as untrusted. Project config names are excluded from cache reads/writes. Regular-file checks plus nonblocking/no-follow open prevent FIFO/symlink races from blocking these readers. All created/staged files are temporary test fixtures or explicitly selected cache destinations.
 
 Concurrency boundary: creation cannot clobber a file appearing at publication. Refresh detects mutation through its last recheck but does not provide an OS compare-and-swap operation; the final check/replace window requires exclusive ownership of cache paths. Parent-directory mutation is not sandboxed. A Windows platform was not run; only absence of fchmod was simulated.
+
+## Citation and diff path repair
+
+Baseline `d388a27`; [contract](../../M02_CITATION_DIFF_CONTRACT.md). AUD-003/AUD-007, DS-012/DR-001, T01/T18. Logs are observations from the implementation worktree, not claims that every M02 requirement is complete.
+
+| Evidence | Command / observation | Result |
+|---|---|---|
+| citation-red.log | Citation agent: regression tests before implementation | 20 failed, 44 passed, exit 1 |
+| citation-green.log | `.venv/bin/pytest -q --tb=short tests/test_verification_queue.py tests/test_independent_challenge.py tests/test_human_resolution.py tests/test_challenge_transport.py tests/test_investigative_agents.py tests/test_operator_artifacts.py tests/test_real_repository_intake.py` | 103 passed, exit 0 |
+| diff-path-red.log | `.venv/bin/python -m pytest -q tests/test_git_diff_paths.py` | 7 failed, 3 passed, exit 1 |
+| diff-path-green.log | `.venv/bin/python -m pytest -q tests/test_git_diff_paths.py tests/test_review.py` | 20 passed, exit 0 before reviewer follow-ups |
+| review-followup-red.log | `.venv/bin/python -m pytest -q tests/test_git_diff_paths.py tests/test_human_resolution.py` | 5 failed, 28 passed, exit 1; allocation bound, empty path, human citation IDs/path |
+| review-followup-green.log | `.venv/bin/python -m pytest -q tests/test_git_diff_paths.py tests/test_review.py tests/test_verification_queue.py tests/test_independent_challenge.py tests/test_human_resolution.py tests/test_challenge_transport.py tests/test_investigative_agents.py tests/test_operator_artifacts.py tests/test_real_repository_intake.py` | 129 passed, exit 0 |
+| citation-diff-full-suite.log | `.venv/bin/python -m pytest -q -ra` | **806 passed/6 skipped in 30.48s**, exit 0; five optional Roslyn checks and one interpreter trusted-binary-path check skipped |

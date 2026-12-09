@@ -1,0 +1,246 @@
+FFFF...FFF                                                               [100%]
+=================================== FAILURES ===================================
+_____________ test_actual_git_added_path_preserved[space name.py] ______________
+
+root = PosixPath('/private/var/folders/hl/z5qpqk_d7sd8b9_0djrx51f00000gp/T/pytest-of-hassanali/pytest-15/test_actual_git_added_path_pre0')
+name = 'space name.py'
+
+    @pytest.mark.parametrize("name", ["space name.py", "part b/space name.py", " leading.py",
+                                      "trailing.py ", 'quote"name.py', "back\\slash.py", "café.py"])
+    def test_actual_git_added_path_preserved(root, name):
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("value = 1\n")
+        git(root, "add", "--", name)
+        git(root, "commit", "-qm", "test: add source")
+>       changes = parse_diff(git_diff(root))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_git_diff_paths.py:33: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+patch = 'diff --git a/space name.py b/space name.py\nnew file mode 100644\nindex 0000000..0a979d4\n--- /dev/null\n+++ b/space name.py\t\n@@ -0,0 +1 @@\n+value = 1\n'
+
+    def parse_diff(patch: str) -> list[FileDiff]:
+        """Parse changed lines and file status without making claims about behavior.
+    
+        Only actual '+'/'-' lines are counted, not hunk context or header lines.
+        FileDiff line numbers refer to the new file for additions and old for removals.
+        """
+        if len(patch.encode('utf-8')) > MAX_PATCH_BYTES:
+            raise DiffError("Patch exceeds safety limit")
+        results: list[FileDiff] = []
+        current: FileDiff | None = None
+        old_line = new_line = 0
+        in_hunk = False
+        for line in patch.splitlines():
+            if line.startswith('diff --git '):
+                try:
+                    parts = shlex.split(line[len('diff --git '):])
+                except ValueError as exc:
+                    raise DiffError('Malformed diff header') from exc
+                if len(parts) != 2 or not parts[0].startswith('a/') or not parts[1].startswith('b/'):
+>                   raise DiffError(f"Malformed diff header: {line}")
+E                   daddy_reviews.diff.DiffError: Malformed diff header: diff --git a/space name.py b/space name.py
+
+src/daddy_reviews/diff.py:76: DiffError
+__________ test_actual_git_added_path_preserved[part b/space name.py] __________
+
+root = PosixPath('/private/var/folders/hl/z5qpqk_d7sd8b9_0djrx51f00000gp/T/pytest-of-hassanali/pytest-15/test_actual_git_added_path_pre1')
+name = 'part b/space name.py'
+
+    @pytest.mark.parametrize("name", ["space name.py", "part b/space name.py", " leading.py",
+                                      "trailing.py ", 'quote"name.py', "back\\slash.py", "café.py"])
+    def test_actual_git_added_path_preserved(root, name):
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("value = 1\n")
+        git(root, "add", "--", name)
+        git(root, "commit", "-qm", "test: add source")
+>       changes = parse_diff(git_diff(root))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_git_diff_paths.py:33: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+patch = 'diff --git a/part b/space name.py b/part b/space name.py\nnew file mode 100644\nindex 0000000..0a979d4\n--- /dev/null\n+++ b/part b/space name.py\t\n@@ -0,0 +1 @@\n+value = 1\n'
+
+    def parse_diff(patch: str) -> list[FileDiff]:
+        """Parse changed lines and file status without making claims about behavior.
+    
+        Only actual '+'/'-' lines are counted, not hunk context or header lines.
+        FileDiff line numbers refer to the new file for additions and old for removals.
+        """
+        if len(patch.encode('utf-8')) > MAX_PATCH_BYTES:
+            raise DiffError("Patch exceeds safety limit")
+        results: list[FileDiff] = []
+        current: FileDiff | None = None
+        old_line = new_line = 0
+        in_hunk = False
+        for line in patch.splitlines():
+            if line.startswith('diff --git '):
+                try:
+                    parts = shlex.split(line[len('diff --git '):])
+                except ValueError as exc:
+                    raise DiffError('Malformed diff header') from exc
+                if len(parts) != 2 or not parts[0].startswith('a/') or not parts[1].startswith('b/'):
+>                   raise DiffError(f"Malformed diff header: {line}")
+E                   daddy_reviews.diff.DiffError: Malformed diff header: diff --git a/part b/space name.py b/part b/space name.py
+
+src/daddy_reviews/diff.py:76: DiffError
+______________ test_actual_git_added_path_preserved[ leading.py] _______________
+
+root = PosixPath('/private/var/folders/hl/z5qpqk_d7sd8b9_0djrx51f00000gp/T/pytest-of-hassanali/pytest-15/test_actual_git_added_path_pre2')
+name = ' leading.py'
+
+    @pytest.mark.parametrize("name", ["space name.py", "part b/space name.py", " leading.py",
+                                      "trailing.py ", 'quote"name.py', "back\\slash.py", "café.py"])
+    def test_actual_git_added_path_preserved(root, name):
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("value = 1\n")
+        git(root, "add", "--", name)
+        git(root, "commit", "-qm", "test: add source")
+>       changes = parse_diff(git_diff(root))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_git_diff_paths.py:33: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+patch = 'diff --git a/ leading.py b/ leading.py\nnew file mode 100644\nindex 0000000..0a979d4\n--- /dev/null\n+++ b/ leading.py\t\n@@ -0,0 +1 @@\n+value = 1\n'
+
+    def parse_diff(patch: str) -> list[FileDiff]:
+        """Parse changed lines and file status without making claims about behavior.
+    
+        Only actual '+'/'-' lines are counted, not hunk context or header lines.
+        FileDiff line numbers refer to the new file for additions and old for removals.
+        """
+        if len(patch.encode('utf-8')) > MAX_PATCH_BYTES:
+            raise DiffError("Patch exceeds safety limit")
+        results: list[FileDiff] = []
+        current: FileDiff | None = None
+        old_line = new_line = 0
+        in_hunk = False
+        for line in patch.splitlines():
+            if line.startswith('diff --git '):
+                try:
+                    parts = shlex.split(line[len('diff --git '):])
+                except ValueError as exc:
+                    raise DiffError('Malformed diff header') from exc
+                if len(parts) != 2 or not parts[0].startswith('a/') or not parts[1].startswith('b/'):
+>                   raise DiffError(f"Malformed diff header: {line}")
+E                   daddy_reviews.diff.DiffError: Malformed diff header: diff --git a/ leading.py b/ leading.py
+
+src/daddy_reviews/diff.py:76: DiffError
+______________ test_actual_git_added_path_preserved[trailing.py ] ______________
+
+root = PosixPath('/private/var/folders/hl/z5qpqk_d7sd8b9_0djrx51f00000gp/T/pytest-of-hassanali/pytest-15/test_actual_git_added_path_pre3')
+name = 'trailing.py '
+
+    @pytest.mark.parametrize("name", ["space name.py", "part b/space name.py", " leading.py",
+                                      "trailing.py ", 'quote"name.py', "back\\slash.py", "café.py"])
+    def test_actual_git_added_path_preserved(root, name):
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("value = 1\n")
+        git(root, "add", "--", name)
+        git(root, "commit", "-qm", "test: add source")
+        changes = parse_diff(git_diff(root))
+        assert len(changes) == 1
+>       assert changes[0].new_path == name
+E       AssertionError: assert 'trailing.py' == 'trailing.py '
+E         
+E         - trailing.py 
+E         ?            -
+E         + trailing.py
+
+tests/test_git_diff_paths.py:35: AssertionError
+________________ test_octal_utf8_paths_from_git_quote_path_true ________________
+
+root = PosixPath('/private/var/folders/hl/z5qpqk_d7sd8b9_0djrx51f00000gp/T/pytest-of-hassanali/pytest-15/test_octal_utf8_paths_from_git0')
+
+    def test_octal_utf8_paths_from_git_quote_path_true(root):
+        (root / "café.py").write_text("value = 1\n")
+        git(root, "add", ".")
+        git(root, "commit", "-qm", "test: unicode source")
+        patch = git(root, "-c", "core.quotePath=true", "diff", "--no-ext-diff", "--no-textconv", "HEAD~1", "HEAD")
+        assert "\\303\\251" in patch
+>       assert parse_diff(patch)[0].new_path == "café.py"
+E       AssertionError: assert 'caf\\303\\251.py' == 'café.py'
+E         
+E         - café.py
+E         + caf\303\251.py
+
+tests/test_git_diff_paths.py:46: AssertionError
+___________ test_real_rename_paths_with_spaces_and_header_separators ___________
+
+root = PosixPath('/private/var/folders/hl/z5qpqk_d7sd8b9_0djrx51f00000gp/T/pytest-of-hassanali/pytest-15/test_real_rename_paths_with_sp0')
+
+    def test_real_rename_paths_with_spaces_and_header_separators(root):
+        old, new = "part b/old name.py", "second b/new name.py"
+        (root / old).parent.mkdir()
+        (root / old).write_text("value = 1\n")
+        git(root, "add", ".")
+        git(root, "commit", "-qm", "test: original source")
+        (root / new).parent.mkdir()
+        git(root, "mv", "--", old, new)
+        git(root, "commit", "-qm", "test: rename source")
+>       change = parse_diff(git_diff(root))[0]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_git_diff_paths.py:58: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+patch = 'diff --git a/part b/old name.py b/second b/new name.py\nsimilarity index 100%\nrename from part b/old name.py\nrename to second b/new name.py\n'
+
+    def parse_diff(patch: str) -> list[FileDiff]:
+        """Parse changed lines and file status without making claims about behavior.
+    
+        Only actual '+'/'-' lines are counted, not hunk context or header lines.
+        FileDiff line numbers refer to the new file for additions and old for removals.
+        """
+        if len(patch.encode('utf-8')) > MAX_PATCH_BYTES:
+            raise DiffError("Patch exceeds safety limit")
+        results: list[FileDiff] = []
+        current: FileDiff | None = None
+        old_line = new_line = 0
+        in_hunk = False
+        for line in patch.splitlines():
+            if line.startswith('diff --git '):
+                try:
+                    parts = shlex.split(line[len('diff --git '):])
+                except ValueError as exc:
+                    raise DiffError('Malformed diff header') from exc
+                if len(parts) != 2 or not parts[0].startswith('a/') or not parts[1].startswith('b/'):
+>                   raise DiffError(f"Malformed diff header: {line}")
+E                   daddy_reviews.diff.DiffError: Malformed diff header: diff --git a/part b/old name.py b/second b/new name.py
+
+src/daddy_reviews/diff.py:76: DiffError
+______________ test_header_like_hunk_content_is_not_a_path_header ______________
+
+root = PosixPath('/private/var/folders/hl/z5qpqk_d7sd8b9_0djrx51f00000gp/T/pytest-of-hassanali/pytest-15/test_header_like_hunk_content_0')
+
+    def test_header_like_hunk_content_is_not_a_path_header(root):
+        (root / "app.py").write_text("-- value\n")
+        git(root, "add", ".")
+        git(root, "commit", "-qm", "test: old expression")
+        (root / "app.py").write_text("++ value\n")
+        git(root, "add", ".")
+        git(root, "commit", "-qm", "test: new expression")
+        change = parse_diff(git_diff(root))[0]
+>       assert (change.old_path, change.new_path) == ("app.py", "app.py")
+E       AssertionError: assert ('value', 'value') == ('app.py', 'app.py')
+E         
+E         At index 0 diff: 'value' != 'app.py'
+E         Use -v to get more diff
+
+tests/test_git_diff_paths.py:70: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_git_diff_paths.py::test_actual_git_added_path_preserved[space name.py]
+FAILED tests/test_git_diff_paths.py::test_actual_git_added_path_preserved[part b/space name.py]
+FAILED tests/test_git_diff_paths.py::test_actual_git_added_path_preserved[ leading.py]
+FAILED tests/test_git_diff_paths.py::test_actual_git_added_path_preserved[trailing.py ]
+FAILED tests/test_git_diff_paths.py::test_octal_utf8_paths_from_git_quote_path_true
+FAILED tests/test_git_diff_paths.py::test_real_rename_paths_with_spaces_and_header_separators
+FAILED tests/test_git_diff_paths.py::test_header_like_hunk_content_is_not_a_path_header
+7 failed, 3 passed in 0.78s
