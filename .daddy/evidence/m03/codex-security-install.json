@@ -1,0 +1,12 @@
+{
+  "command": [
+    "codex",
+    "plugin",
+    "add",
+    "codex-security@openai-curated",
+    "--json"
+  ],
+  "exit_code": 0,
+  "stdout": "{\n  \"pluginId\": \"codex-security@openai-curated\",\n  \"name\": \"codex-security\",\n  \"marketplaceName\": \"openai-curated\",\n  \"version\": \"981b02c0\",\n  \"installedPath\": \"/Users/hassanali/.codex/plugins/cache/openai-curated/codex-security/981b02c0\",\n  \"authPolicy\": \"ON_USE\"\n}\n",
+  "stderr": ""
+}

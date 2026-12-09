@@ -1,0 +1,12 @@
+{
+  "command": [
+    "codex",
+    "plugin",
+    "add",
+    "openai-developers@openai-curated",
+    "--json"
+  ],
+  "exit_code": 0,
+  "stdout": "{\n  \"pluginId\": \"openai-developers@openai-curated\",\n  \"name\": \"openai-developers\",\n  \"marketplaceName\": \"openai-curated\",\n  \"version\": \"981b02c0\",\n  \"installedPath\": \"/Users/hassanali/.codex/plugins/cache/openai-curated/openai-developers/981b02c0\",\n  \"authPolicy\": \"ON_INSTALL\"\n}\n",
+  "stderr": ""
+}

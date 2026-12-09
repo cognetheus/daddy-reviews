@@ -1,0 +1,12 @@
+{
+  "command": [
+    "codex",
+    "plugin",
+    "add",
+    "superpowers@openai-curated",
+    "--json"
+  ],
+  "exit_code": 0,
+  "stdout": "{\n  \"pluginId\": \"superpowers@openai-curated\",\n  \"name\": \"superpowers\",\n  \"marketplaceName\": \"openai-curated\",\n  \"version\": \"981b02c0\",\n  \"installedPath\": \"/Users/hassanali/.codex/plugins/cache/openai-curated/superpowers/981b02c0\",\n  \"authPolicy\": \"ON_INSTALL\"\n}\n",
+  "stderr": ""
+}

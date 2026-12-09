@@ -1,4 +1,5 @@
 # Capability coverage and integration inventory
+Current measured discovery: [M03 version-specific registry](evidence/m03/provider-inventory.json) and [runtime/install evidence](evidence/m03/README.md). Three requested Codex packages installed; Claude basic host call succeeded; most provider capabilities remain untested and no product-native review/scan is implied. The table below remains a requirements seed, not proof of installed/runtime coverage.
 All upstream capabilities below are requirements or reference capabilities, not verified installed. M03 discovers complete version-specific manifests, records every callable skill/command/tool and assigns tested, unsupported, blocked, or deferred (with reason); do not silently omit new capabilities. Per-host limits: Codex primary development, Claude Code initial native review, ChatGPT only supported skills/connectors; no identical runtime promise.
 | Provider | Capability inventory seed | Mode / phase |
 |---|---|---|
