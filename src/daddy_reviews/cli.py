@@ -7,7 +7,7 @@ from dataclasses import asdict
 from .core import plan_review,deduplicate
 from .diff import DiffError,git_diff
 from .inspect import inventory, investigate_python
-from .review import review_patch
+from .review import review_patch, review_committed
 from .stack import scan_stack
 from .contracts import ContractError, compare_openapi, read_contract
 from .verify import EvidenceError, read_report, replay_evidence
@@ -961,8 +961,10 @@ def main(argv=None):
             parser.error(str(exc))
     elif args.command=='review':
         try:
-            patch=Path(args.diff_file).read_text(encoding='utf-8') if args.diff_file else git_diff(root,args.base,args.head)
-            data=review_patch(root,patch,args.task)
+            if args.diff_file:
+                data=review_patch(root,Path(args.diff_file).read_text(encoding='utf-8'),args.task)
+            else:
+                data=review_committed(root,args.base,args.head,args.task)
         except (DiffError,OSError,UnicodeError) as exc:
             parser.error(str(exc))
     else:

@@ -28,3 +28,14 @@ Baseline `d388a27`; [contract](../../M02_CITATION_DIFF_CONTRACT.md). AUD-003/AUD
 | review-followup-red.log | `.venv/bin/python -m pytest -q tests/test_git_diff_paths.py tests/test_human_resolution.py` | 5 failed, 28 passed, exit 1; allocation bound, empty path, human citation IDs/path |
 | review-followup-green.log | `.venv/bin/python -m pytest -q tests/test_git_diff_paths.py tests/test_review.py tests/test_verification_queue.py tests/test_independent_challenge.py tests/test_human_resolution.py tests/test_challenge_transport.py tests/test_investigative_agents.py tests/test_operator_artifacts.py tests/test_real_repository_intake.py` | 129 passed, exit 0 |
 | citation-diff-full-suite.log | `.venv/bin/python -m pytest -q -ra` | **806 passed/6 skipped in 30.48s**, exit 0; five optional Roslyn checks and one interpreter trusted-binary-path check skipped |
+
+## Static committed-review scope
+
+Baseline `7e50c98`; [contract](../../M02_COMMITTED_SCOPE_CONTRACT.md). AUD-001 **partially repaired** for static CLI `review`; other investigation/AI/verification paths remain open. New source: git_review_scope.py; integrations: review.py and cli.py; tests: test_committed_review_scope.py. Parent implementation and source review only; delegated scope worker exhausted quota before edits. No independent scope review completion claimed.
+
+| Evidence | Exact command | Observed result |
+|---|---|---|
+| scope-red.log | `.venv/bin/python -m pytest -q tests/test_committed_review_scope.py` | 5 failed/1 passed before implementation, exit 1; dirty/noncurrent source, absent provenance, ambient Git selector and missing exclusions |
+| scope-adversarial-red.log | Same scope test command during repair | 2 failed/22 passed, exit 1; Windows reserved name and trailing-dot path accepted |
+| scope-green.log | `.venv/bin/python -m pytest -q tests/test_committed_review_scope.py tests/test_review.py` | 42 passed in 3.35s, exit 0; includes corrupted-blob rejection and actual subprocess termination on stdout/stderr/time limits |
+| scope-full-suite.log | `.venv/bin/python -m pytest -q -ra` | **838 passed/6 skipped in 36.36s**, exit 0; same five optional Roslyn and one trusted-binary-path skips |

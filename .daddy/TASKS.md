@@ -23,6 +23,12 @@ All tasks initially not-started unless STATE says otherwise. Phase IDs stable; d
 | M17 evaluation engineer | incremental M00; final M16 | M17.1 repeat comparable pinned baseline; M17.2 analyzer-only/native/semantic/hybrid/challenger ablations; M17.3 authorized CodeRabbit/Sourcery comparator; M17.4 holdout public/private repeated blind adjudication; M17.5 compare engineering workflow success vs standalone plugins | eval harness/reports, STATE | T17/G5; no replacement claim on failure |
 | M18 maintainer | M17 | M18.1 security/negative/performance and compatibility hardening; M18.2 real opt-in project pilot; M18.3 documentation/support and rollback drill; M18.4 acceptance ledger and explicit release approval | tests/, docs/, release artifact, STATE | T18/G5; rollback release |
 ## Task record
+### M02.2/4 committed static review scope slice
+- Status **implemented with local verification; independent review pending**. AUD-001 is partially repaired for static `review`, while AI/investigation/verification and native scopes remain open. DS-012/DR-001, T01/T18. Base 7e50c98; [contract](M02_COMMITTED_SCOPE_CONTRACT.md), [evidence](evidence/m02/README.md).
+- Files: new git_review_scope.py and test_committed_review_scope.py; review.py/cli.py integration. Fixed Git-object source isolates dirty/noncurrent source and ref movement; records identity and excluded coverage. Raw blobs only, bounded capture, no checkout/filter execution. 32 new regression cases.
+- Focused 42 passed, exit 0. Full-suite result in evidence/STATE. Parent reviewed source and negative paths; independent worker quota prevented independent review. No native quality claim.
+- Rollback: revert scoped slice. Next: independent scope review and reconcile remaining provenance consumers before native G1 proof.
+
 ### M02.3 citation and diff path slice
 - Status **verified for AUD-003/AUD-007**; M02 phase remains **in-progress**. DS-012/DR-001, T01/T18; [contract](M02_CITATION_DIFF_CONTRACT.md), [red/green/full evidence](evidence/m02/README.md). Base d388a27.
 - Files: diff.py, verification_queue.py, investigative_agents.py, independent_challenge.py, human_resolution.py and four regression test files. 51 additional tests; focused 129 passed; full 806 passed/6 skipped, exit 0.

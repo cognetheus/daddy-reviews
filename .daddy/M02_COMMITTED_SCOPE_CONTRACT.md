@@ -1,0 +1,17 @@
+# M02 committed review source contract
+
+Baseline 7e50c98. This slice repairs AUD-001 for the static CLI `review --base ... --head ...` entry point. Requirements DS-012/DR-001; T01/T18. It does not complete all review scopes, all AUD-001 endpoints or M02.
+
+The command resolves base and head once, requires exactly one merge base, and generates the diff between that merge base and the pinned head. Source context is materialized from the pinned head's raw Git blobs in a temporary directory. Dirty files, index changes and untracked files cannot alter that committed review. Ref movement after resolution cannot change the objects selected. Every materialized blob is checked against its Git object ID and receives a SHA-256 digest in the report. A source snapshot ID, patch hash, base/head/merge-base IDs and explicit exclusions accompany the review.
+
+No checkout, archive extraction, filter, textconv, reviewed program or repository hook runs. Git receives isolated GIT_* selectors, disabled global/system config, disabled replace objects/lazy fetch, denied protocol defaults, disabled external diff/textconv/pager, explicit diff prefixes and markers. Local object storage/config remains part of the trusted Git environment; this does not authenticate authorship or signatures. Git executables and the host filesystem are not sandboxed against a hostile same-user process.
+
+Limits: 2000 tree entries, 1 MB per materialized file, 32 MB aggregate candidate source, 2 MB tree listing, 8 MB diff, 4 KB stderr, 30 seconds per Git operation and 60 seconds for capture. Both output pipes are read with bounded retained buffers; a reader kills Git when its ceiling is exceeded. Cancellation and errors clean up processes and temporary source. Symlinks, gitlinks, oversized files and binary/non-UTF-8 contents are excluded explicitly. Unsafe/nonportable paths, case/Unicode collisions, ambiguous merge bases and aggregate capacity failures abort. Temporary paths are not retained in source identity.
+
+`provenance.coverage` describes materialization only. It does not imply that every materialized file or behavior was analyzed. Existing Python and lexical JS/TS analysis limits and advisory findings still apply. Deletion/rename diffs are captured, but no new deletion-specific defect detector is introduced.
+
+The existing `review_patch(root, patch)` API and `--diff-file` remain caller-supplied patch plus live working-tree source and now declare that unauthenticated provenance explicitly. AI/investigation CLI paths, later verification, staged/unstaged/untracked scopes and native host integration remain follow-up work. Do not infer that this repair closes AUD-001 everywhere.
+
+Evidence: tests/test_committed_review_scope.py uses actual disposable Git repositories for dirty source, noncurrent commits, moving refs, symlink/gitlink/binary/large-file exclusions, rename/deletion, filters, ambient Git selectors, CRLF hashes, path collisions and cleanup. Focused and full results are recorded under evidence/m02. Delegated worker quota was exhausted before implementation; parent implemented and reviewed this slice directly. No independent review of this scope implementation has completed, and no native Claude or dedicated AppSec scan is claimed.
+
+Rollback: revert this scoped commit. No changes to index, working tree or repository refs are made by the product command. Test fixtures create only their own disposable commits/refs.

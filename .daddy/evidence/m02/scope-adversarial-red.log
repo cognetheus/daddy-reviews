@@ -1,0 +1,32 @@
+......................FF                                                 [100%]
+=================================== FAILURES ===================================
+_____ test_materialization_rejects_nonportable_or_escaping_paths[src/NUL] ______
+
+path = 'src/NUL'
+
+    @pytest.mark.parametrize('path', ['../escape.py', '/absolute.py', 'C:/device', '.git/config',
+                                      'src/../escape.py', 'src\\escape.py', 'src/NUL', 'src/file.py.'])
+    def test_materialization_rejects_nonportable_or_escaping_paths(path):
+        from daddy_reviews.git_review_scope import _safe_path
+>       assert not _safe_path(path)
+E       AssertionError: assert not True
+E        +  where True = <function _safe_path at 0x108d72b60>('src/NUL')
+
+tests/test_committed_review_scope.py:183: AssertionError
+___ test_materialization_rejects_nonportable_or_escaping_paths[src/file.py.] ___
+
+path = 'src/file.py.'
+
+    @pytest.mark.parametrize('path', ['../escape.py', '/absolute.py', 'C:/device', '.git/config',
+                                      'src/../escape.py', 'src\\escape.py', 'src/NUL', 'src/file.py.'])
+    def test_materialization_rejects_nonportable_or_escaping_paths(path):
+        from daddy_reviews.git_review_scope import _safe_path
+>       assert not _safe_path(path)
+E       AssertionError: assert not True
+E        +  where True = <function _safe_path at 0x108d72b60>('src/file.py.')
+
+tests/test_committed_review_scope.py:183: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_committed_review_scope.py::test_materialization_rejects_nonportable_or_escaping_paths[src/NUL]
+FAILED tests/test_committed_review_scope.py::test_materialization_rejects_nonportable_or_escaping_paths[src/file.py.]
+2 failed, 22 passed in 2.67s

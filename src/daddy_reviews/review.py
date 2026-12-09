@@ -1,6 +1,7 @@
 """A review evidence packet, never an autonomous approve/block decision."""
 from __future__ import annotations
 from dataclasses import asdict
+import hashlib
 from pathlib import Path
 from .core import deduplicate, plan_review
 from .diff import FileDiff,parse_diff
@@ -39,6 +40,9 @@ def review_patch(root: Path, patch: str, task: str='Review pull request') -> dic
             candidates.append(f)
     findings=[x.to_dict() for x in deduplicate(candidates)]
     return {
+        'provenance': {'source_kind': 'live_working_tree', 'patch_authenticated': False,
+                       'patch_sha256': hashlib.sha256(patch.encode('utf-8')).hexdigest(),
+                       'limitations': ['Caller-supplied patch is not authenticated to live source bytes.']},
         'report_version':'1.7.0', 'scope':'local_diff_plus_bounded_repository_context',
         'plan':asdict(plan), 'review_tier':review_tier, 'standards':standards, 'stack':scan_stack(root), 'files':[c.as_dict() for c in changes],
         'changed_python_symbols':[asdict(s) for s in symbols],
@@ -62,3 +66,19 @@ def review_patch(root: Path, patch: str, task: str='Review pull request') -> dic
           'Standalone tsconfig/jsconfig alias paths are candidates only; inherited config, package exports and compiler module resolution remain unsupported.'
         ]
     }
+
+
+def review_committed(root: Path, base: str = 'HEAD~1', head: str = 'HEAD',
+                     task: str = 'Review pull request') -> dict:
+    """Review a fixed committed diff using only source from its head objects."""
+    from .git_review_scope import committed_scope
+    with committed_scope(root, base, head) as (source_root, patch, provenance):
+        result = review_patch(source_root, patch, task)
+    result['scope'] = 'committed_diff_plus_bounded_commit_context'
+    result['provenance'] = provenance
+    result['limitations'] = [line for line in result['limitations']
+                             if not line.startswith('Diffs from --diff-file')]
+    result['limitations'].extend(provenance['limitations'])
+    if provenance['excluded_files']:
+        result['limitations'].append('Some committed inputs were excluded; see provenance.excluded_files.')
+    return result

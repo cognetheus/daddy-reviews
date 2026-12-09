@@ -7,3 +7,6 @@
 
 ## 2026-12-09 — M02 citation and diff contracts
 AUD-003/AUD-007 repaired with source-manifest revalidation, explicit unresolved challenge coverage, Git quoting/space handling and bounded header parsing. 806 passed/6 skipped; 51 added regressions. See M02_CITATION_DIFF_CONTRACT.md and evidence/m02. User authorized Conventional Commit checkpoints and pushing through the Cognetheus SSH alias, without co-author trailers. AUD-001 remains open.
+
+## 2026-12-09 — committed static review scope
+Static CLI review now pairs its patch with pinned Git head blobs, explicit base/head/merge-base IDs, source hashes and excluded coverage. Dirty files and subsequent branch movement cannot change that selected review. 32 regressions cover object identity, scope exclusions, bounds, cleanup and unsafe paths. Parent local verification complete; independent scope review pending due worker quota. AUD-001 is only partially closed; AI/investigation/verification/native scopes still require work.
