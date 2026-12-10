@@ -23,6 +23,20 @@ All tasks initially not-started unless STATE says otherwise. Phase IDs stable; d
 | M17 evaluation engineer | incremental M00; final M16 | M17.1 repeat comparable pinned baseline; M17.2 analyzer-only/native/semantic/hybrid/challenger ablations; M17.3 authorized CodeRabbit/Sourcery comparator; M17.4 holdout public/private repeated blind adjudication; M17.5 compare engineering workflow success vs standalone plugins | eval harness/reports, STATE | T17/G5; no replacement claim on failure |
 | M18 maintainer | M17 | M18.1 security/negative/performance and compatibility hardening; M18.2 real opt-in project pilot; M18.3 documentation/support and rollback drill; M18.4 acceptance ledger and explicit release approval | tests/, docs/, release artifact, STATE | T18/G5; rollback release |
 ## Task record
+### M02.2/4 committed scope hardening (format v2) — 2026-12-10
+- Status **implemented, verified locally, independently reviewed twice**; round 3 on the object-only rewrite pending. AUD-001 static `review` path only. DS-012/DR-001, T01/T18. Base 24ef74f. [contract](M02_COMMITTED_SCOPE_CONTRACT.md), [evidence](evidence/m02/README.md), ADR-015.
+- Files: git_review_scope.py (object-only repository, blob diffs, exclusion policy, review_id), review.py (excluded-change limitation), tests/test_committed_review_scope.py (69 tests). Full suite 875 passed/6 skipped, exit 0.
+- Rollback: revert this commit; format v1 consumers only read provenance fields that remain present.
+
+### AUD-001 consumer map (independent mapper, 2026-12-10)
+Remaining live-source consumers, ordered by M09A value:
+- **A, scope engine (M09A.2):** scripts/claude_review.py:63-94 (branch abstains when dirty, working excludes untracked), skills/review/SKILL.md:13/32, agents/*.md (Read/Glob/Grep on live root).
+- **B:** semantic_contracts.py:66-72,141-144 (worktree-only manifest; 350 KB vs 1 MB limits).
+- **C:** cli ai-review 951-961 / agents.py:195 (1→0 findings when dirty); ai-investigate 744-761 / investigative_agents.py:388-392 (aborts when dirty); investigation.py:343-395 history uses live HEAD.
+- **D:** verify.py:59-79 (rechecks current bytes, ignores provenance); independent_challenge.py:115-119 and human_resolution.py:130-142 (live manifest equality).
+- **E:** context/cross-layer/*-semantic/symbol-impact/graph/rerun/pr_pilot/ops_runtime.
+Red tests and risks for each are in the mapper output summarized in STATE.
+
 ### M02.2/4 committed static review scope slice
 - Status **implemented with local verification; independent review pending**. AUD-001 is partially repaired for static `review`, while AI/investigation/verification and native scopes remain open. DS-012/DR-001, T01/T18. Base 7e50c98; [contract](M02_COMMITTED_SCOPE_CONTRACT.md), [evidence](evidence/m02/README.md).
 - Files: new git_review_scope.py and test_committed_review_scope.py; review.py/cli.py integration. Fixed Git-object source isolates dirty/noncurrent source and ref movement; records identity and excluded coverage. Raw blobs only, bounded capture, no checkout/filter execution. 32 new regression cases.

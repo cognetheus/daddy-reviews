@@ -10,3 +10,6 @@ AUD-003/AUD-007 repaired with source-manifest revalidation, explicit unresolved 
 
 ## 2026-12-09 — committed static review scope
 Static CLI review now pairs its patch with pinned Git head blobs, explicit base/head/merge-base IDs, source hashes and excluded coverage. Dirty files and subsequent branch movement cannot change that selected review. 32 regressions cover object identity, scope exclusions, bounds, cleanup and unsafe paths. Parent local verification complete; independent scope review pending due worker quota. AUD-001 is only partially closed; AI/investigation/verification/native scopes still require work.
+
+## 2026-12-10 — committed scope hardening (format v2)
+Two independent adversarial review rounds confirmed 27 findings, the most serious being silent finding loss through Git attributes and local config. Capture now uses an isolated object-only Git repository, blob-to-blob diffs with a pinned algorithm, byte-level text classification, explicit excluded changes, and ADR-015 path exclusions. 875 passed/6 skipped. The AUD-001 consumer map was recorded and slices A–E planned.

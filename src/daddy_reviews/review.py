@@ -81,4 +81,6 @@ def review_committed(root: Path, base: str = 'HEAD~1', head: str = 'HEAD',
     result['limitations'].extend(provenance['limitations'])
     if provenance['excluded_files']:
         result['limitations'].append('Some committed inputs were excluded; see provenance.excluded_files.')
+    if provenance['excluded_changes']:
+        result['limitations'].append('Some committed changes were not reviewed; see provenance.excluded_changes.')
     return result

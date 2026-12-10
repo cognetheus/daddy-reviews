@@ -1,0 +1,18 @@
+# git rev-parse HEAD: 24ef74f4effe6214b8eeddaf33de0aaeec4b8f3b
+# .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_committed_review_scope.py
+FAILED tests/test_committed_review_scope.py::test_case_colliding_directories_are_excluded_before_materialization
+FAILED tests/test_committed_review_scope.py::test_uncommitted_attributes_cannot_hide_committed_changes[*.py -diff-untracked]
+FAILED tests/test_committed_review_scope.py::test_uncommitted_attributes_cannot_hide_committed_changes[*.py -diff-info]
+FAILED tests/test_committed_review_scope.py::test_uncommitted_attributes_cannot_hide_committed_changes[*.py -diff-global]
+FAILED tests/test_committed_review_scope.py::test_uncommitted_attributes_cannot_hide_committed_changes[*.py binary-untracked]
+FAILED tests/test_committed_review_scope.py::test_uncommitted_attributes_cannot_hide_committed_changes[*.py binary-info]
+FAILED tests/test_committed_review_scope.py::test_uncommitted_attributes_cannot_hide_committed_changes[*.py binary-global]
+FAILED tests/test_committed_review_scope.py::test_uncommitted_attributes_cannot_hide_committed_changes[*.py diff=poison-untracked]
+FAILED tests/test_committed_review_scope.py::test_uncommitted_attributes_cannot_hide_committed_changes[*.py diff=poison-info]
+FAILED tests/test_committed_review_scope.py::test_uncommitted_attributes_cannot_hide_committed_changes[*.py diff=poison-global]
+FAILED tests/test_committed_review_scope.py::test_reviewed_commit_attributes_cannot_hide_its_own_changes
+FAILED tests/test_committed_review_scope.py::test_non_utf8_changed_text_is_excluded_without_aborting
+FAILED tests/test_committed_review_scope.py::test_non_utf8_deleted_text_is_explicitly_excluded
+FAILED tests/test_committed_review_scope.py::test_nonportable_paths_are_excluded_not_fatal
+14 failed, 38 passed in 8.14s
+# exit status was lost by the logging pipeline; pytest reported 14 failures (non-zero exit)

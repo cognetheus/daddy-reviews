@@ -88,6 +88,9 @@ def test_committed_scope_excludes_symlinks_without_reading_target(repository, ca
     result = cli_review(root, capsys, '--base', base)
     assert result['provenance']['coverage'] == 'partial'
     assert {'path': 'linked.py', 'reason': 'symlink'} in result['provenance']['excluded_files']
+    assert {'old_path': '', 'new_path': 'linked.py', 'status': 'added',
+            'reason': 'symlink'} in result['provenance']['excluded_changes']
+    assert 'passwd' not in json.dumps(result['files'])
 
 
 def test_committed_scope_reads_raw_blobs_without_filters(repository, capsys):
@@ -98,6 +101,8 @@ def test_committed_scope_reads_raw_blobs_without_filters(repository, capsys):
     git(root, 'commit', '-qm', 'test: attributes')
     git(root, 'config', 'filter.poison.smudge', f'touch {marker}')
     git(root, 'config', 'diff.poison.textconv', f'touch {marker}')
+    git(root, 'config', 'diff.poison.command', f'touch {marker}')
+    git(root, 'config', 'diff.external', f'touch {marker}')
     result = cli_review(root, capsys, '--base', base)
     assert len(result['findings']) == 1
     assert not marker.exists()
@@ -172,6 +177,8 @@ def test_repository_diff_config_cannot_change_patch_markers(repository):
     git(root, 'config', 'diff.outputIndicatorNew', '>')
     git(root, 'config', 'diff.outputIndicatorOld', '<')
     git(root, 'config', 'diff.noprefix', 'true')
+    git(root, 'config', 'color.ui', 'always')
+    git(root, 'config', 'color.diff', 'always')
     with committed_scope(root, base) as (_, patch, _):
         assert parse_diff(patch)[0].added_lines == [1, 2, 3, 4, 5]
 
@@ -193,7 +200,7 @@ def _git_input(root, args, data):
     ).stdout.strip()
 
 
-def test_case_colliding_directories_fail_before_materialization(repository):
+def test_case_colliding_directories_are_excluded_before_materialization(repository):
     from daddy_reviews.git_review_scope import committed_scope
     root, base, head = repository
     blob = git(root, 'rev-parse', head + ':app.py')
@@ -201,9 +208,11 @@ def test_case_colliding_directories_fail_before_materialization(repository):
     upper = _git_input(root, ['mktree'], f'100644 blob {blob}\tb.py\n')
     tree = _git_input(root, ['mktree'], f'040000 tree {lower}\tsrc\n040000 tree {upper}\tSRC\n')
     commit = _git_input(root, ['commit-tree', tree, '-p', head], 'test: conflicting directories\n')
-    with pytest.raises(DiffError, match='colliding'):
-        with committed_scope(root, base, commit):
-            pytest.fail('Colliding path reached source review')
+    with committed_scope(root, base, commit) as (source, _, provenance):
+        assert not (source / 'src').exists() and not (source / 'SRC').exists()
+        assert provenance['coverage'] == 'partial'
+        assert {(row['path'], row['reason']) for row in provenance['excluded_files']} == {
+            ('src/a.py', 'path_collision'), ('SRC/b.py', 'path_collision')}
 
 
 def test_scope_uses_pinned_head_when_branch_moves_mid_capture(repository, monkeypatch):
@@ -222,9 +231,10 @@ def test_scope_uses_pinned_head_when_branch_moves_mid_capture(repository, monkey
         return original(root_arg, args, limit, deadline, input_data)
 
     monkeypatch.setattr(scopes, '_git', move_ref)
-    with scopes.committed_scope(root, base, 'review-target') as (source, _, provenance):
+    with scopes.committed_scope(root, base, 'review-target') as (source, patch, provenance):
         assert provenance['head_commit'] == head
         assert (source / 'app.py').read_text() == BUG
+        assert '+def committed_only():' in patch and 'later' not in patch
 
 
 def test_scope_preserves_crlf_and_reports_raw_source_hash(repository):
@@ -284,3 +294,369 @@ def test_git_capture_kills_over_budget_processes(tmp_path, monkeypatch, mode):
     with pytest.raises(DiffError, match='timed out|limit'):
         scopes._git(tmp_path, ['fixture'], 64, monotonic() + (0.1 if mode == 'timeout' else 3))
     assert all(process.poll() is not None for process in processes)
+
+
+def _clean_review(root, base, head):
+    from daddy_reviews.review import review_committed
+    return review_committed(root, base, head)
+
+
+@pytest.mark.parametrize('location', ['untracked', 'info', 'global'])
+@pytest.mark.parametrize('rule', ['*.py -diff', '*.py binary', '*.py diff=poison'])
+def test_uncommitted_attributes_cannot_hide_committed_changes(repository, tmp_path, monkeypatch,
+                                                               location, rule):
+    root, base, head = repository
+    clean = _clean_review(root, base, head)
+    assert len(clean['findings']) == 1
+    if location == 'untracked':
+        (root / '.gitattributes').write_text(rule + '\n')
+    elif location == 'info':
+        (root / '.git' / 'info').mkdir(exist_ok=True)
+        (root / '.git' / 'info' / 'attributes').write_text(rule + '\n')
+    else:
+        config = tmp_path / 'xdg'
+        (config / 'git').mkdir(parents=True)
+        (config / 'git' / 'attributes').write_text(rule + '\n')
+        monkeypatch.setenv('XDG_CONFIG_HOME', str(config))
+        monkeypatch.setenv('HOME', str(tmp_path))
+    dirty = _clean_review(root, base, head)
+    assert dirty['findings'] == clean['findings']
+    assert dirty['provenance']['patch_sha256'] == clean['provenance']['patch_sha256']
+    assert dirty['provenance']['review_id'] == clean['provenance']['review_id']
+    assert dirty['provenance']['coverage'] == 'complete'
+
+
+def test_reviewed_commit_attributes_cannot_hide_its_own_changes(tmp_path):
+    git(tmp_path, 'init', '-q')
+    git(tmp_path, 'commit', '--allow-empty', '-qm', 'test: base')
+    base = git(tmp_path, 'rev-parse', 'HEAD')
+    (tmp_path / '.gitattributes').write_text('*.py -diff\n*.py binary\n')
+    (tmp_path / 'app.py').write_text(BUG)
+    git(tmp_path, 'add', '.')
+    git(tmp_path, 'commit', '-qm', 'test: self-hiding change')
+    result = _clean_review(tmp_path, base, 'HEAD')
+    assert len(result['findings']) == 1
+    assert result['provenance']['coverage'] == 'complete'
+
+
+def test_non_utf8_changed_text_is_excluded_without_aborting(repository):
+    root, base, head = repository
+    (root / 'legacy.py').write_bytes('caf\xe9 = 1\n'.encode('latin-1'))
+    git(root, 'add', '.')
+    git(root, 'commit', '-qm', 'test: legacy encoding')
+    result = _clean_review(root, base, 'HEAD')
+    assert len(result['findings']) == 1
+    provenance = result['provenance']
+    assert provenance['coverage'] == 'partial'
+    assert {'path': 'legacy.py', 'reason': 'binary_or_non_utf8'} in provenance['excluded_files']
+    assert {'old_path': '', 'new_path': 'legacy.py', 'status': 'added',
+            'reason': 'binary_or_non_utf8'} in provenance['excluded_changes']
+    assert 'legacy.py' not in {row['new_path'] for row in result['files']}
+
+
+def test_non_utf8_deleted_text_is_explicitly_excluded(repository):
+    root, _, head = repository
+    (root / 'legacy.py').write_bytes('caf\xe9 = 1\n'.encode('latin-1'))
+    git(root, 'add', '.')
+    git(root, 'commit', '-qm', 'test: legacy encoding')
+    added = git(root, 'rev-parse', 'HEAD')
+    git(root, 'rm', '-q', 'legacy.py')
+    git(root, 'commit', '-qm', 'test: delete legacy')
+    result = _clean_review(root, added, 'HEAD')
+    assert {'old_path': 'legacy.py', 'new_path': '', 'status': 'deleted',
+            'reason': 'binary_or_non_utf8'} in result['provenance']['excluded_changes']
+    assert result['provenance']['coverage'] == 'partial'
+
+
+def test_diverged_base_is_reviewed_from_merge_base(repository):
+    root, base, head = repository
+    git(root, 'checkout', '-q', '-b', 'mainline', base)
+    (root / 'mainline.py').write_text('def unrelated():\n    return 1\n')
+    git(root, 'add', '.')
+    git(root, 'commit', '-qm', 'test: mainline moves on')
+    mainline = git(root, 'rev-parse', 'HEAD')
+    result = _clean_review(root, mainline, head)
+    assert result['provenance']['merge_base_commit'] == base != mainline
+    assert [row['new_path'] for row in result['files']] == ['app.py']
+    assert len(result['findings']) == 1
+
+
+def test_criss_cross_history_requires_unambiguous_merge_base(repository):
+    from daddy_reviews.git_review_scope import committed_scope
+    root, base, _ = repository
+    git(root, 'checkout', '-q', '-b', 'left', base)
+    (root / 'left.py').write_text('L = 1\n')
+    git(root, 'add', '.')
+    git(root, 'commit', '-qm', 'test: left')
+    left = git(root, 'rev-parse', 'HEAD')
+    git(root, 'checkout', '-q', '-b', 'right', base)
+    (root / 'right.py').write_text('R = 1\n')
+    git(root, 'add', '.')
+    git(root, 'commit', '-qm', 'test: right')
+    right = git(root, 'rev-parse', 'HEAD')
+    git(root, 'merge', '-q', '--no-edit', left)
+    right_merge = git(root, 'rev-parse', 'HEAD')
+    git(root, 'checkout', '-q', 'left')
+    git(root, 'merge', '-q', '--no-edit', right)
+    left_merge = git(root, 'rev-parse', 'HEAD')
+    with pytest.raises(DiffError, match='unambiguous merge base'):
+        with committed_scope(root, left_merge, right_merge):
+            pytest.fail('Ambiguous merge base reached review')
+
+
+def test_replace_objects_cannot_substitute_reviewed_source(repository):
+    from daddy_reviews.git_review_scope import committed_scope
+    root, base, head = repository
+    (root / 'app.py').write_text('def replacement():\n    return 0\n')
+    git(root, 'add', '.')
+    git(root, 'commit', '-qm', 'test: replacement')
+    replacement = git(root, 'rev-parse', 'HEAD')
+    git(root, 'replace', head, replacement)
+    with committed_scope(root, base, head) as (source, patch, provenance):
+        assert (source / 'app.py').read_text() == BUG
+        assert 'committed_only' in patch
+        assert provenance['head_commit'] == head
+
+
+def test_patch_limit_is_enforced(repository, monkeypatch):
+    from daddy_reviews import git_review_scope as scopes
+    monkeypatch.setattr(scopes, 'MAX_PATCH_BYTES', 10)
+    with pytest.raises(DiffError, match='limit'):
+        with scopes.committed_scope(repository[0], repository[1]):
+            pytest.fail('Oversized patch reached review')
+
+
+def _commit_tree(root, head, entries):
+    tree = _git_input(root, ['mktree'], ''.join(f'{mode} {kind} {oid}\t{name}\n'
+                                                for mode, kind, oid, name in entries))
+    return _git_input(root, ['commit-tree', tree, '-p', head], 'test: crafted tree\n')
+
+
+def test_nonportable_paths_are_excluded_not_fatal(repository):
+    from daddy_reviews.git_review_scope import committed_scope
+    root, base, head = repository
+    blob = git(root, 'rev-parse', head + ':app.py')
+    commit = _commit_tree(root, head, [('100644', 'blob', blob, 'app.py'),
+                                       ('100644', 'blob', blob, 'aux.py'),
+                                       ('100644', 'blob', blob, 'trailing.')])
+    with committed_scope(root, base, commit) as (source, patch, provenance):
+        assert (source / 'app.py').read_text() == BUG
+        assert not (source / 'aux.py').exists()
+        assert {'path': 'aux.py', 'reason': 'nonportable_path'} in provenance['excluded_files']
+        assert {'path': 'trailing.', 'reason': 'nonportable_path'} in provenance['excluded_files']
+        assert provenance['coverage'] == 'partial'
+        assert {'old_path': '', 'new_path': 'aux.py', 'status': 'added',
+                'reason': 'nonportable_path'} in provenance['excluded_changes']
+        assert 'aux.py' not in patch
+
+
+@pytest.mark.parametrize('name', ['ctl\x01.py', '.GIT'])
+def test_escaping_or_control_paths_abort_capture(repository, name):
+    from daddy_reviews.git_review_scope import committed_scope
+    root, base, head = repository
+    blob = git(root, 'rev-parse', head + ':app.py')
+    sub = _git_input(root, ['mktree'], f'100644 blob {blob}\tconfig\n')
+    entry = (('040000', 'tree', sub, name) if name == '.GIT'
+             else ('100644', 'blob', blob, name))
+    commit = _commit_tree(root, head, [('100644', 'blob', blob, 'app.py'), entry])
+    with pytest.raises(DiffError, match='Unsafe'):
+        with committed_scope(root, base, commit):
+            pytest.fail('Unsafe path reached materialization')
+
+
+def test_sha256_repositories_are_supported(tmp_path):
+    try:
+        git(tmp_path, 'init', '-q', '--object-format=sha256')
+    except subprocess.CalledProcessError:
+        pytest.skip('Git lacks SHA-256 object format support')
+    git(tmp_path, 'commit', '--allow-empty', '-qm', 'test: base')
+    base = git(tmp_path, 'rev-parse', 'HEAD')
+    (tmp_path / 'app.py').write_text(BUG)
+    git(tmp_path, 'add', '.')
+    git(tmp_path, 'commit', '-qm', 'test: regression')
+    result = _clean_review(tmp_path, base, 'HEAD')
+    assert len(result['provenance']['head_commit']) == 64
+    assert len(result['findings']) == 1
+
+
+def _algorithm_sensitive_repository(root):
+    git(root, 'init', '-q')
+    (root / 'app.py').write_text('\ny = 2\npass\nx = 1\nx = 1\ntry:\n    raise ValueError()\n'
+                                 'except Exception:\n    pass\nx = 1\n\n')
+    git(root, 'add', '.')
+    git(root, 'commit', '-qm', 'test: base')
+    base = git(root, 'rev-parse', 'HEAD')
+    (root / 'app.py').write_text('try:\n    raise ValueError()\nexcept Exception:\n    pass\nx = 1\n'
+                                 'try:\n    raise ValueError()\nexcept Exception:\n    pass\ny = 2\n'
+                                 'x = 1\nx = 1\npass\npass\n')
+    git(root, 'add', '.')
+    git(root, 'commit', '-qm', 'test: head')
+    return base
+
+
+@pytest.mark.parametrize('local', ['algorithm', 'driver', 'order', 'abbrev', 'xfuncname', 'precompose'])
+def test_repository_local_state_cannot_change_patch_or_findings(tmp_path, local):
+    base = _algorithm_sensitive_repository(tmp_path)
+    clean = _clean_review(tmp_path, base, 'HEAD')
+    info = tmp_path / '.git' / 'info'
+    info.mkdir(exist_ok=True)
+    if local == 'algorithm':
+        git(tmp_path, 'config', 'diff.algorithm', 'histogram')
+        git(tmp_path, 'config', 'diff.interHunkContext', '10')
+    elif local == 'driver':
+        (info / 'attributes').write_text('*.py diff=alg\n')
+        git(tmp_path, 'config', 'diff.alg.algorithm', 'histogram')
+    elif local == 'order':
+        (tmp_path / 'order').write_text('*.py\n')
+        git(tmp_path, 'config', 'diff.orderFile', str(tmp_path / 'order'))
+        git(tmp_path, 'config', 'diff.renameLimit', '1')
+    elif local == 'abbrev':
+        git(tmp_path, 'config', 'core.abbrev', '7')
+    elif local == 'xfuncname':
+        (info / 'attributes').write_text('*.py diff=fn\n')
+        git(tmp_path, 'config', 'diff.fn.xfuncname', '^(.*)$')
+    else:
+        git(tmp_path, 'config', 'core.precomposeUnicode', 'true')
+    changed = _clean_review(tmp_path, base, 'HEAD')
+    assert changed['findings'] == clean['findings']
+    assert changed['files'] == clean['files']
+    assert changed['provenance']['patch_sha256'] == clean['provenance']['patch_sha256']
+    assert changed['provenance']['review_id'] == clean['provenance']['review_id']
+
+
+def test_algorithm_is_pinned_to_reviewable_lines(tmp_path):
+    base = _algorithm_sensitive_repository(tmp_path)
+    git(tmp_path, 'config', 'diff.algorithm', 'histogram')
+    result = _clean_review(tmp_path, base, 'HEAD')
+    assert [row['line'] for row in result['findings']] == [4]
+
+
+def test_info_grafts_cannot_change_merge_base(repository):
+    root, base, head = repository
+    git(root, 'checkout', '-q', '-b', 'side', base)
+    (root / 'side.py').write_text('S = 1\n')
+    git(root, 'add', '.')
+    git(root, 'commit', '-qm', 'test: side')
+    side = git(root, 'rev-parse', 'HEAD')
+    (root / '.git' / 'info').mkdir(exist_ok=True)
+    (root / '.git' / 'info' / 'grafts').write_text(f'{head} {side}\n')
+    result = _clean_review(root, side, head)
+    assert result['provenance']['merge_base_commit'] == base
+    assert [row['new_path'] for row in result['files']] == ['app.py']
+
+
+@pytest.mark.parametrize('direction', ['file_to_directory', 'directory_to_file'])
+def test_file_directory_transitions_do_not_leak_excluded_changes(tmp_path, direction):
+    git(tmp_path, 'init', '-q')
+    directory = tmp_path / 'x'
+
+    def make_directory():
+        directory.mkdir()
+        (directory / 'link').symlink_to('/etc/passwd')
+        (directory / 'legacy.py').write_bytes('caf\xe9 = 1\n'.encode('latin-1'))
+        (directory / 'ok.py').write_text(BUG)
+
+    if direction == 'file_to_directory':
+        directory.write_text('a = 1\n')
+    else:
+        make_directory()
+    git(tmp_path, 'add', '-A')
+    git(tmp_path, 'commit', '-qm', 'test: before')
+    base = git(tmp_path, 'rev-parse', 'HEAD')
+    git(tmp_path, 'rm', '-rq', 'x')
+    if direction == 'file_to_directory':
+        make_directory()
+    else:
+        directory.write_text(BUG)
+    git(tmp_path, 'add', '-A')
+    git(tmp_path, 'commit', '-qm', 'test: after')
+    from daddy_reviews.git_review_scope import committed_scope
+    with committed_scope(tmp_path, base) as (_, patch, provenance):
+        assert '/etc/passwd' not in patch
+        assert 'caf' not in patch
+        reasons = {(row['old_path'] or row['new_path'], row['reason'])
+                   for row in provenance['excluded_changes']}
+        assert ('x/link', 'symlink') in reasons
+        assert ('x/legacy.py', 'binary_or_non_utf8') in reasons
+        assert provenance['coverage'] == 'partial'
+        from daddy_reviews.diff import parse_diff
+        touched = {path for item in parse_diff(patch) for path in (item.old_path, item.new_path)}
+        assert touched - {''} == {'x', 'x/ok.py'}
+
+
+def test_nfd_committed_path_reviews_with_precompose_enabled(tmp_path):
+    import unicodedata
+    git(tmp_path, 'init', '-q')
+    git(tmp_path, 'config', 'core.precomposeUnicode', 'false')
+    git(tmp_path, 'commit', '--allow-empty', '-qm', 'test: base')
+    base = git(tmp_path, 'rev-parse', 'HEAD')
+    blob = _git_input(tmp_path, ['hash-object', '-w', '--stdin'], BUG)
+    name = unicodedata.normalize('NFD', 'café.py')
+    commit = _commit_tree(tmp_path, base, [('100644', 'blob', blob, name)])
+    git(tmp_path, 'config', 'core.precomposeUnicode', 'true')
+    result = _clean_review(tmp_path, base, commit)
+    assert [row['new_path'] for row in result['files']] == [name]
+    assert len(result['findings']) == 1
+
+
+@pytest.mark.parametrize('names', [
+    ('ΐ.py', 'Ϊ́.py'),
+    ('dup.py', 'dup.py'),
+])
+def test_canonical_and_duplicate_collisions_are_excluded(repository, names):
+    from daddy_reviews.git_review_scope import committed_scope
+    root, base, head = repository
+    blob = git(root, 'rev-parse', head + ':app.py')
+    try:
+        commit = _commit_tree(root, head, [('100644', 'blob', blob, 'app.py')]
+                              + [('100644', 'blob', blob, name) for name in names])
+    except subprocess.CalledProcessError:
+        pytest.skip('Git refuses this crafted tree')
+    with committed_scope(root, base, commit) as (source, _, provenance):
+        collided = {row['path'] for row in provenance['excluded_files'] if row['reason'] == 'path_collision'}
+        assert collided == set(names)
+        assert (source / 'app.py').read_text() == BUG
+
+
+def test_file_and_directory_with_same_name_collide(repository):
+    from daddy_reviews.git_review_scope import committed_scope
+    root, base, head = repository
+    blob = git(root, 'rev-parse', head + ':app.py')
+    sub = _git_input(root, ['mktree'], f'100644 blob {blob}\tinner.py\n')
+    try:
+        commit = _commit_tree(root, head, [('100644', 'blob', blob, 'app.py'),
+                                           ('100644', 'blob', blob, 'pkg'),
+                                           ('040000', 'tree', sub, 'pkg')])
+    except subprocess.CalledProcessError:
+        pytest.skip('Git refuses this crafted tree')
+    with committed_scope(root, base, commit) as (_, _, provenance):
+        collided = {row['path'] for row in provenance['excluded_files'] if row['reason'] == 'path_collision'}
+        assert collided == {'pkg', 'pkg/inner.py'}
+
+
+def test_overlong_path_component_is_nonportable(repository):
+    from daddy_reviews.git_review_scope import committed_scope
+    root, base, head = repository
+    blob = git(root, 'rev-parse', head + ':app.py')
+    name = 'n' * 300 + '.py'
+    commit = _commit_tree(root, head, [('100644', 'blob', blob, 'app.py'), ('100644', 'blob', blob, name)])
+    with committed_scope(root, base, commit) as (_, _, provenance):
+        assert {'path': name, 'reason': 'nonportable_path'} in provenance['excluded_files']
+
+
+def test_patch_completeness_guard_rejects_missing_sections(repository, monkeypatch):
+    from daddy_reviews import git_review_scope as scopes
+    monkeypatch.setattr(scopes, '_section', lambda change, hunks: '')
+    with pytest.raises(DiffError, match='does not match classified'):
+        with scopes.committed_scope(repository[0], repository[1]):
+            pytest.fail('Incomplete patch reached review')
+
+
+def test_shallow_history_fails_closed(repository, tmp_path):
+    from daddy_reviews.git_review_scope import committed_scope
+    root, base, head = repository
+    clone = tmp_path / 'shallow'
+    git(tmp_path, 'clone', '-q', '--depth', '1', root.as_uri(), str(clone))
+    with pytest.raises(DiffError):
+        with committed_scope(clone, base, 'HEAD'):
+            pytest.fail('Shallow boundary reached review')

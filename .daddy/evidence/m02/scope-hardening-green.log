@@ -1,0 +1,4 @@
+# base 24ef74f4effe6214b8eeddaf33de0aaeec4b8f3b + uncommitted scope hardening
+# .venv/bin/python -m pytest -q -p no:cacheprovider tests/test_committed_review_scope.py tests/test_review.py
+79 passed in 14.98s
+# exit 0

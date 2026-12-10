@@ -15,3 +15,33 @@ The existing `review_patch(root, patch)` API and `--diff-file` remain caller-sup
 Evidence: tests/test_committed_review_scope.py uses actual disposable Git repositories for dirty source, noncurrent commits, moving refs, symlink/gitlink/binary/large-file exclusions, rename/deletion, filters, ambient Git selectors, CRLF hashes, path collisions and cleanup. Focused and full results are recorded under evidence/m02. Delegated worker quota was exhausted before implementation; parent implemented and reviewed this slice directly. No independent review of this scope implementation has completed, and no native Claude or dedicated AppSec scan is claimed.
 
 Rollback: revert this scoped commit. No changes to index, working tree or repository refs are made by the product command. Test fixtures create only their own disposable commits/refs.
+
+## Hardening revision (format v2) — 2026-12-10
+
+Two independent review rounds, each with four or three lenses and two reproducing skeptics per finding, found the following.
+
+Round 1, on 24ef74f, confirmed 14 findings:
+- Untracked, user-level and `.git/info` attributes, and attributes committed in the reviewed change itself (`-diff`, `binary`), could turn text hunks into `Binary files differ`. Findings were silently dropped while the report still claimed complete, authenticated coverage.
+- A NUL-free non-UTF-8 text file in the diff aborted the whole review with a raw `UnicodeDecodeError`.
+- Seven contract claims had no regression guard.
+
+Round 2, on the first repair, confirmed 13 findings. All of them came from running `git diff` inside the live repository:
+- Repository `.git/config` (`diff.algorithm`, `interHunkContext`, `orderFile`, `renameLimit`, `core.abbrev`) and `.git/info/attributes` drivers changed hunks and findings.
+- `.git/info/grafts` changed the merge base.
+- `core.precomposeUnicode` broke NFD paths.
+- Literal pathspecs prefix-matched directories on file↔directory transitions, leaking excluded symlink, oversize and nonportable hunks, or aborting the review.
+- Collision keys missed canonical-equivalent names, duplicates, and file/directory pairs.
+- Over-long path components crashed materialization.
+
+Revised capture:
+- **Object-only Git.** Revisions are resolved once in the target repository. Every later read runs by object ID in a temporary bare repository. That repository borrows the target object store through `objects/info/alternates` and has no config, attributes, grafts, replace refs, shallow file, hooks or worktree. `GIT_GRAFT_FILE` is also set to the null device. A shallow boundary makes merge-base fail closed.
+- **Text classification from bytes.** `diff --raw -z --no-abbrev -l1000` lists changes. Both sides of each regular-file change are read as hash-verified blobs and classified as text only if they are UTF-8 with no NUL. Modified text pairs are diffed blob-to-blob by object ID with `--text --diff-algorithm=myers --indent-heuristic --inter-hunk-context=0 --unified=0`. Hunk-header function context is dropped. Additions and deletions get exact whole-file hunks synthesized from the verified bytes. File headers are generated with Git C quoting. No pathspec is used. The parsed patch must touch exactly the classified text changes.
+- **Explicit exclusions.** Binary/non-UTF-8, symlink, gitlink, unsupported-mode, oversized and head-excluded changes go to `provenance.excluded_changes` (old/new path, status, reason). `coverage` is `partial` whenever any exclusion exists. Hunks never cite unmaterialized source.
+- **Path policy (ADR-015).** The following are excluded as `nonportable_path` or `path_collision` instead of being fatal: Windows devices, reserved characters, trailing dot/space, components over 255 UTF-8 bytes, canonical-caseless collisions (NFD∘casefold∘NFD), duplicate entries, and file/directory name pairs. Escaping, absolute, `.git`-aliasing, control-character and non-UTF-8 paths still abort.
+- **Identity.** `review_id` binds `snapshot_id`, base, merge base, patch hash and excluded changes. `snapshot_id` remains the head-source identity. `format` is `daddy-reviews-committed-scope-v2`. `git_version` is recorded because hunk shape can differ between Git versions. SHA-1 and SHA-256 repositories are supported.
+
+Remaining limits:
+- Local object storage is trusted.
+- The diff algorithm is Git's, so identity is stable only for a fixed Git version.
+- The 2000-file/32 MB capture ceiling still aborts large repositories; this is tracked for the scope materialization slice.
+- Round 3 independent review of the object-only rewrite is pending at commit time; see evidence.

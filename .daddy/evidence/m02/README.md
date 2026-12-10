@@ -39,3 +39,13 @@ Baseline `7e50c98`; [contract](../../M02_COMMITTED_SCOPE_CONTRACT.md). AUD-001 *
 | scope-adversarial-red.log | Same scope test command during repair | 2 failed/22 passed, exit 1; Windows reserved name and trailing-dot path accepted |
 | scope-green.log | `.venv/bin/python -m pytest -q tests/test_committed_review_scope.py tests/test_review.py` | 42 passed in 3.35s, exit 0; includes corrupted-blob rejection and actual subprocess termination on stdout/stderr/time limits |
 | scope-full-suite.log | `.venv/bin/python -m pytest -q -ra` | **838 passed/6 skipped in 36.36s**, exit 0; same five optional Roslyn and one trusted-binary-path skips |
+
+## Committed scope hardening (format v2)
+
+Base `24ef74f`. AUD-001 static committed `review` hardening after independent review. Round 1 workflow `wf_437dbd4b-f7e`: four lenses, 14 confirmed findings, two reproducing skeptics each. Round 2 workflow `wf_65ef559a-46d`: three lenses, 13 confirmed. Probes are in session scratch only, not retained in the repo. Contract revision: [M02_COMMITTED_SCOPE_CONTRACT](../../M02_COMMITTED_SCOPE_CONTRACT.md#hardening-revision-format-v2--2026-12-10). ADR-015.
+
+| Evidence | Exact command | Observed result |
+|---|---|---|
+| scope-hardening-red.log | `.venv/bin/python -m pytest -q -p no:cacheprovider tests/test_committed_review_scope.py` on the round-1 tests before the fix | 14 failed/38 passed: attribute hiding (untracked/info/global and self-committed), non-UTF-8 abort, nonportable abort, collision abort, missing `review_id`/`excluded_changes` |
+| scope-hardening-green.log | `.venv/bin/python -m pytest -q -p no:cacheprovider tests/test_committed_review_scope.py tests/test_review.py` | 79 passed, exit 0. The round-2 regressions (local config/driver/order/abbrev/xfuncname/precompose, grafts, file↔directory leaks, NFD, canonical/duplicate/file-directory collisions, NAME_MAX, completeness guard, shallow fail-closed) are included. Their red state was established by reviewer reproductions against the round-1 code, not by a separate retained log. |
+| scope-hardening-full-suite.log | `.venv/bin/python -m pytest -q -p no:cacheprovider -ra` | **875 passed/6 skipped**, exit 0; same five Roslyn and one trusted-binary-path skips |
