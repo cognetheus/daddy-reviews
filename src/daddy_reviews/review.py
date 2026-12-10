@@ -68,19 +68,49 @@ def review_patch(root: Path, patch: str, task: str='Review pull request') -> dic
     }
 
 
+SCOPE_NAMES = {
+    'branch': 'committed_diff_plus_bounded_commit_context',
+    'commit': 'committed_diff_plus_bounded_commit_context',
+    'repo': 'repository_snapshot_without_patch',
+    'staged': 'staged_changes_plus_bounded_index_context',
+    'working': 'working_changes_plus_bounded_snapshot_context',
+}
+
+
+def _bind(result: dict, provenance: dict) -> dict:
+    """Attach snapshot provenance and replace live-tree caveats with scope caveats."""
+    result['scope'] = SCOPE_NAMES.get(provenance.get('mode', 'branch'), SCOPE_NAMES['branch'])
+    result['provenance'] = provenance
+    result['limitations'] = [line for line in result['limitations']
+                             if not line.startswith('Diffs from --diff-file')]
+    result['limitations'].extend(provenance['limitations'])
+    if provenance['excluded_files']:
+        result['limitations'].append('Some scope inputs were excluded; see provenance.excluded_files.')
+    if provenance['excluded_changes']:
+        result['limitations'].append('Some changes were not reviewed; see provenance.excluded_changes.')
+    return result
+
+
 def review_committed(root: Path, base: str = 'HEAD~1', head: str = 'HEAD',
                      task: str = 'Review pull request') -> dict:
     """Review a fixed committed diff using only source from its head objects."""
     from .git_review_scope import committed_scope
     with committed_scope(root, base, head) as (source_root, patch, provenance):
         result = review_patch(source_root, patch, task)
-    result['scope'] = 'committed_diff_plus_bounded_commit_context'
-    result['provenance'] = provenance
-    result['limitations'] = [line for line in result['limitations']
-                             if not line.startswith('Diffs from --diff-file')]
-    result['limitations'].extend(provenance['limitations'])
-    if provenance['excluded_files']:
-        result['limitations'].append('Some committed inputs were excluded; see provenance.excluded_files.')
-    if provenance['excluded_changes']:
-        result['limitations'].append('Some committed changes were not reviewed; see provenance.excluded_changes.')
-    return result
+    return _bind(result, provenance)
+
+
+def review_scope(root: Path, mode: str, base: str | None = None, head: str = 'HEAD',
+                 task: str = 'Review changed code') -> dict:
+    """Review any M09A.2 scope from its immutable snapshot, never the live tree."""
+    from .review_scope import review_scope as capture
+    with capture(root, mode, base, head) as (source_root, patch, provenance):
+        result = review_patch(source_root, patch, task)
+    return _bind(result, provenance)
+
+
+def review_snapshot(scope_dir: Path, task: str = 'Review changed code') -> dict:
+    """Review a persisted scope after verifying that its bytes are unchanged."""
+    from .review_scope import load_scope
+    source_root, patch, provenance = load_scope(Path(scope_dir))
+    return _bind(review_patch(source_root, patch, task), provenance)

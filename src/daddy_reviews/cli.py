@@ -7,7 +7,8 @@ from dataclasses import asdict
 from .core import plan_review,deduplicate
 from .diff import DiffError,git_diff
 from .inspect import inventory, investigate_python
-from .review import review_patch, review_committed
+from .review import review_patch, review_committed, review_scope, review_snapshot
+from .review_scope import MODES as SCOPE_MODES, materialize_scope, release_scope, sweep_scopes, verify_scope
 from .stack import scan_stack
 from .contracts import ContractError, compare_openapi, read_contract
 from .verify import EvidenceError, read_report, replay_evidence
@@ -60,9 +61,35 @@ from .human_resolution import adjudicate_human_verification
 from .human_attestation import HumanVerificationError, sha256_json
 
 
+class _ExplicitBase(argparse.Action):
+    """Record whether --base was supplied; branch scopes never assume HEAD~1."""
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        setattr(namespace, self.dest, values)
+        namespace.base_explicit = True
+
+
+def _scope_base(args):
+    return args.base if args.base_explicit else None
+
+
+def _terminate_on_signals():
+    """Turn SIGTERM/SIGHUP into an exception so an interrupted capture cleans up."""
+    import signal
+
+    def stop(signum, frame):
+        for name in ('SIGTERM', 'SIGHUP'):
+            if hasattr(signal, name):
+                signal.signal(getattr(signal, name), signal.SIG_IGN)
+        raise SystemExit(128 + signum)
+    for name in ('SIGTERM', 'SIGHUP'):
+        if hasattr(signal, name):
+            signal.signal(getattr(signal, name), stop)
+
+
 def main(argv=None):
     parser=argparse.ArgumentParser(prog='daddy-reviews')
-    parser.add_argument('command',choices=['plan','inventory','audit','review','stack','contracts','verify','evaluate','graph','capabilities','graph-diff','symbol-impact','standards','adjudicate','ai-review','pr-publish','rerun','quality-eval','telemetry','quality-compare','snapshot','snapshot-verify','ts-semantic','py-semantic','java-semantic','cs-semantic','cross-layer','context','investigate','ai-investigate','investigation-replay','investigation-compare','human-verify','human-resolution-eval','human-resolution-compare','github-attestation-verify','attested-test-verify','github-jobs-verify','human-label-audit','real-sample','real-label-audit','opportunity-sample','opportunity-audit','study-plan','study-audit','study-anchor-verify','study-review-receipt','study-enrollment','branch-governance-audit','ops-preflight','ops-readiness','ops-security','ops-telemetry','pilot-pr','pilot-cohort'])
+    parser.add_argument('command',choices=['plan','inventory','audit','review','stack','contracts','verify','evaluate','graph','capabilities','graph-diff','symbol-impact','standards','adjudicate','ai-review','pr-publish','rerun','quality-eval','telemetry','quality-compare','snapshot','snapshot-verify','ts-semantic','py-semantic','java-semantic','cs-semantic','cross-layer','context','investigate','ai-investigate','investigation-replay','investigation-compare','human-verify','human-resolution-eval','human-resolution-compare','github-attestation-verify','attested-test-verify','github-jobs-verify','human-label-audit','real-sample','real-label-audit','opportunity-sample','opportunity-audit','study-plan','study-audit','study-anchor-verify','study-review-receipt','study-enrollment','branch-governance-audit','ops-preflight','ops-readiness','ops-security','ops-telemetry','pilot-pr','pilot-cohort','scope','scope-verify','scope-release','scope-sweep'])
     parser.add_argument('--root',default='.')
     parser.add_argument('--repo',help='GitHub owner/name for PR publication')
     parser.add_argument('--snapshot-file',help='Prior source manifest for read-only freshness verification')
@@ -83,7 +110,15 @@ def main(argv=None):
     parser.add_argument('--agent-parallel',type=int,default=3,help='Maximum parallel specialists, 1..3')
     parser.add_argument('--task',default='Review pull request')
     parser.add_argument('--changed',nargs='*',default=[])
-    parser.add_argument('--base',default='HEAD~1',help='PR target/base commit or ref')
+    parser.add_argument('--base',default='HEAD~1',action=_ExplicitBase,help='PR target/base commit or ref')
+    parser.set_defaults(base_explicit=False)
+    parser.add_argument('--mode',choices=SCOPE_MODES,
+                        help='Review scope: working (incl. untracked), staged, branch (explicit --base), commit or repo')
+    parser.add_argument('--scope-dir',help='Persisted read-only review scope snapshot directory')
+    parser.add_argument('--older-than-minutes',type=float,default=360.0,help='scope-sweep: release snapshots older than this')
+    parser.add_argument('--scope-parent',help='Directory outside the working tree for persisted scopes')
+    parser.add_argument('--scope-location',choices=['temp','git-dir'],default='temp',
+                        help='Default parent for persisted scopes when --scope-parent is absent')
     parser.add_argument('--head',default='HEAD',help='PR head commit or ref')
     parser.add_argument('--diff-file',help='Read an existing unified patch instead of invoking git')
     parser.add_argument('--base-contract',help='OpenAPI JSON snapshot before change')
@@ -960,11 +995,40 @@ def main(argv=None):
         except (DiffError,AgentRuntimeError,OSError,UnicodeError) as exc:
             parser.error(str(exc))
     elif args.command=='review':
+        if sum(bool(x) for x in (args.diff_file,args.scope_dir,args.mode)) > 1:
+            parser.error('review accepts only one of --diff-file, --scope-dir or --mode')
         try:
             if args.diff_file:
                 data=review_patch(root,Path(args.diff_file).read_text(encoding='utf-8'),args.task)
+            elif args.scope_dir:
+                data=review_snapshot(Path(args.scope_dir),args.task)
+            elif args.mode:
+                data=review_scope(root,args.mode,_scope_base(args),args.head,args.task)
             else:
                 data=review_committed(root,args.base,args.head,args.task)
+        except (DiffError,OSError,UnicodeError) as exc:
+            parser.error(str(exc))
+    elif args.command=='scope':
+        if not args.mode:
+            parser.error('scope requires --mode')
+        _terminate_on_signals()
+        try:
+            data=materialize_scope(root,args.mode,_scope_base(args),args.head,
+                                   Path(args.scope_parent) if args.scope_parent else None,
+                                   args.scope_location)
+            data.pop('patch')
+        except (DiffError,OSError,UnicodeError) as exc:
+            parser.error(str(exc))
+    elif args.command=='scope-sweep':
+        try:
+            data=sweep_scopes(root,args.older_than_minutes*60)
+        except (DiffError,OSError,UnicodeError) as exc:
+            parser.error(str(exc))
+    elif args.command in ('scope-verify','scope-release'):
+        if not args.scope_dir:
+            parser.error(f'{args.command} requires --scope-dir')
+        try:
+            data=(verify_scope if args.command=='scope-verify' else release_scope)(Path(args.scope_dir))
         except (DiffError,OSError,UnicodeError) as exc:
             parser.error(str(exc))
     else:
@@ -974,6 +1038,8 @@ def main(argv=None):
               'notice':'Static candidates are unverified. Empty results do not imply defect-free code.'}
     print(json.dumps(data,indent=2))
     if args.command=='ai-review' and data['status'] != 'complete':
+        raise SystemExit(2)
+    if args.command=='scope-verify' and not data['verified']:
         raise SystemExit(2)
     if args.command=='snapshot-verify' and not data['verified']:
         raise SystemExit(2)

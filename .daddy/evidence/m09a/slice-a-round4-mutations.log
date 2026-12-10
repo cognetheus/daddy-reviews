@@ -1,0 +1,19 @@
+$ .venv/bin/python .daddy/evidence/m09a/scripts/mutate4.py
+KILLED | staged materialization priority | -k 'budget_serves_changes' | 1 failed, 1 passed, 202 deselected in 0.54s
+KILLED | working materialization priority | -k 'budget_serves_changes' | 1 failed, 1 passed, 202 deselected in 0.54s
+KILLED | committed materialization priority | -k 'prefers_small_edits' | 1 failed, 203 deselected in 0.38s
+KILLED | diff timeouts bisected | -k 'slow_diffs' | 1 failed, 203 deselected in 0.24s
+KILLED | diff time stop | -k 'slow_diffs or exhausted_diff_time' | 2 failed, 202 deselected in 0.51s
+KILLED | diff time share | -k 'exhausted_diff_time' | 1 failed, 203 deselected in 0.36s
+KILLED | uncapturable filter | -k 'unreadable_tracked' | 1 failed, 203 deselected in 0.34s
+KILLED | touched-only EOL disclosure | -k 'clean_autocrlf' | 1 failed, 203 deselected in 0.35s
+KILLED | unchanged CRLF needs no lookup | -k 'crlf_committed' | 1 failed, 203 deselected in 0.37s
+KILLED | oversized indexed blobs unread | -k 'oversized_indexed' | 1 failed, 203 deselected in 0.37s
+KILLED | refuse inside .git | -k 'inside_the_git' | 1 failed, 203 deselected in 0.34s
+KILLED | atomic record | -k 'previous_marker' | 1 failed, 203 deselected in 0.16s
+KILLED | sweep empty dirs | -k 'sweepable' | 1 failed, 1 passed, 202 deselected in 0.44s
+KILLED | sweep scratch | -k 'sweepable' | 1 failed, 1 passed, 202 deselected in 0.45s
+KILLED | signals deferred | -k 'deferred_until' | 1 failed, 203 deselected in 0.16s
+KILLED | CLI signal hook | -k 'termination_into_cleanup' | 1 failed, 203 deselected in 0.30s
+# surviving mutations: 0
+exit=0

@@ -1,0 +1,19 @@
+$ .venv/bin/python .daddy/evidence/m09a/scripts/mutate3.py
+KILLED | untracked exclusions are changes | -k 'cannot_be_captured' | 2 failed, 202 deselected in 0.66s
+KILLED | octal quoting of raw bytes | -k 'octal_quoting or quote_raw_bytes' | 1 failed, 1 passed, 1 skipped, 201 deselected in 0.37s
+KILLED | batched EOL lookups | -k 'one_batch' | 1 failed, 203 deselected in 0.80s
+KILLED | EOL list in identity | -k 'line_ending_only_edit' | 1 failed, 203 deselected in 0.42s
+KILLED | windows sized to budget | -k 'remaining_patch_budget' | 1 failed, 203 deselected in 0.49s
+KILLED | diff work cap | -k 'remaining_patch_budget' | 1 failed, 203 deselected in 1.14s
+KILLED | snapshot-bytes budget | -k 'only_snapshot_bytes' | 1 failed, 203 deselected in 0.37s
+KILLED | size within class | -k 'small_edits_outrank or admitted_before_a_large' | 1 failed, 1 passed, 202 deselected in 0.86s
+KILLED | later signals ignored | -k 'ignores_later_signals' | 1 failed, 203 deselected in 0.18s
+KILLED | release if output fails | -k 'output_is_interrupted' | 1 failed, 203 deselected in 0.44s
+KILLED | early marker | -k 'sweepable_marker' | 1 failed, 203 deselected in 0.40s
+KILLED | incomplete never verifies | -k 'never_verifies' | 1 failed, 203 deselected in 0.21s
+KILLED | identity comparison of record path | -k 'another_spelling' | 1 failed, 203 deselected in 0.31s
+KILLED | materialize repository check | -k 'explains_non_repositories' | 1 failed, 203 deselected in 0.21s
+KILLED | bare committed materialize | -k 'bare_repositories' | 1 failed, 203 deselected in 0.29s
+KILLED | no duplicate exclusion | -k 'listed_once' | 1 failed, 203 deselected in 0.34s
+# surviving mutations: 0
+exit=0

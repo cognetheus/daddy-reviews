@@ -44,4 +44,14 @@ Remaining limits:
 - Local object storage is trusted.
 - The diff algorithm is Git's, so identity is stable only for a fixed Git version.
 - The 2000-file/32 MB capture ceiling still aborts large repositories; this is tracked for the scope materialization slice.
-- Round 3 independent review of the object-only rewrite is pending at commit time; see evidence.
+
+### Round 3 (wf_911e7175-200) and slice A follow-ups
+Patch fidelity: 1,250 randomized fixtures plus 17 edge cases matched real `git diff` parsing, with no defects.
+
+Isolation findings:
+- The target's commit-graph cache leaked through alternates and could hide a change. A tampered cache is local state, so the temp repository now sets `core.commitGraph=false`.
+- Alternates chains at Git's nesting limit failed closed. Chains are now flattened, so every store is one hop from the temp repository.
+
+Both have regression tests that fail against `ca679d9`.
+
+Limits are now 20,000 files, 200 MB of materialized source, an 8 MB tree listing and a 120 s capture. Materialization is batched (16 MB or 2000 blobs per read). Large repositories no longer abort. The path policy is shared with every M09A.2 scope mode. Secret candidates are excluded as `secret_candidate` (ADR-016). See [M09A scope contract](M09A_SCOPE_CONTRACT.md).

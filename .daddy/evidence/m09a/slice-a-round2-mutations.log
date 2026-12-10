@@ -1,0 +1,23 @@
+$ .venv/bin/python .daddy/evidence/m09a/scripts/mutate2.py
+KILLED | patch read as bytes | -k 'lone_carriage' | 1 failed, 203 deselected in 0.35s
+KILLED | excluded-only is evidence | -k 'all_excluded' | 1 failed, 203 deselected in 0.41s
+KILLED | intent-to-add skipped | -k 'intent_to_add' | 1 failed, 203 deselected in 0.34s
+KILLED | safe-autocrlf rule | -k 'attribute_driven' | 1 failed, 203 deselected in 0.43s
+KILLED | core.symlinks=false | -k 'checked_out_as_files' | 1 failed, 203 deselected in 0.34s
+KILLED | excluded files normalized | -k 'unchanged_excluded' | 1 failed, 203 deselected in 0.34s
+KILLED | untracked unsafe disclosed | -k 'unsafe_names' | 1 failed, 203 deselected in 0.31s
+KILLED | head rejected | -k 'explicit_head' | 1 failed, 203 deselected in 0.32s
+KILLED | repository check | -k 'specific_errors' | 1 failed, 203 deselected in 0.21s
+KILLED | edits outrank additions | -k 'outrank' | 1 failed, 1 passed, 202 deselected in 0.60s
+KILLED | patch after materialization | -k 'never_cites or duplicate_content' | 1 failed, 1 passed, 202 deselected in 0.52s
+KILLED | negligible room stops admission | -k 'exhausted_patch' | 1 failed, 203 deselected in 1.09s
+KILLED | unlock children | -k 'unreadable_directories' | 1 failed, 203 deselected in 0.37s
+KILLED | SIGTERM release | -k 'when_terminated' | 1 failed, 203 deselected in 0.43s
+KILLED | sweep age threshold | -k 'sweep_releases_only_old' | 1 failed, 203 deselected in 0.46s
+KILLED | PuTTY content | -k 'putty' | 1 failed, 203 deselected in 0.33s
+KILLED | excluded objects in review_id | -k 'excluded_file_changes' | 1 failed, 203 deselected in 0.45s
+KILLED | scratch outside worktree | -k 'inside_worktree_is_never' | 2 failed, 202 deselected in 0.55s
+KILLED | identity containment | -k 'case_variant' | 1 failed, 203 deselected in 0.34s
+KILLED | bisect on overflow | -k 'bisected' | 2 failed, 202 deselected in 0.33s
+# surviving mutations: 0
+exit=0

@@ -1,0 +1,15 @@
+$ .venv/bin/python .daddy/evidence/m09a/scripts/mutate.py
+KILLED | old-path secret policy | -k 'deleted_and_renamed_away' | 3 failed, 126 deselected in 0.76s
+KILLED | private-key content sniff | -k 'private_key_content' | 3 failed, 126 deselected in 0.69s
+KILLED | no-follow parent walk | -k 'symlinked_parent' | 1 failed, 128 deselected in 0.33s
+KILLED | skip-worktree from index | -k 'sparse_checkout' | 1 failed, 128 deselected in 0.38s
+KILLED | eol normalization | -k 'line_endings or autocrlf' | 3 failed, 126 deselected in 0.83s
+KILLED | index gitlink oid | -k 'clean_submodule' | 1 failed, 128 deselected in 0.38s
+KILLED | scope_dir binding | -k 'copied_scope' | 1 failed, 128 deselected in 0.29s
+KILLED | marker removed last | -k 'interrupted_release' | 1 failed, 128 deselected in 0.30s
+KILLED | created-path location check | -k 'inside_worktree or case_variant or parent_swap' | 1 failed, 4 passed, 124 deselected in 1.10s
+KILLED | bridge no_changes release | -k 'no_changes_leaves_no_snapshot' | 1 failed, 128 deselected in 0.41s
+KILLED | batched diff | -k 'one_git_process' | 1 failed, 128 deselected in 1.59s
+KILLED | root commit | -k 'root_commit' | 1 failed, 128 deselected in 0.25s
+# surviving mutations: 0
+exit=0

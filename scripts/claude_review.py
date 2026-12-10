@@ -1,106 +1,139 @@
-"""Read-only Claude Code adapter for Daddy Reviews; never runs project code or writes."""
+"""Read-only Claude Code adapter for Daddy Reviews; never runs project code.
+
+Every scope is reviewed from an immutable snapshot (see review_scope.py), so a
+dirty checkout no longer forces abstention and untracked files are reviewed in
+working scope. ``--materialize`` additionally persists the snapshot read-only
+for native agents and prints its location; the caller must release it with
+``scripts/daddy_cli.py scope-release --scope-dir DIR``.
+"""
 from __future__ import annotations
 import argparse
-import hashlib
 import json
-import os
 from pathlib import Path
-import subprocess
+import signal
 import sys
 
 PLUGIN_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PLUGIN_ROOT / "src"))
-from daddy_reviews.diff import DiffError, MAX_PATCH_BYTES
-from daddy_reviews.review import review_patch
+from daddy_reviews.diff import DiffError  # noqa: E402
+from daddy_reviews import review as _review  # noqa: E402
+from daddy_reviews.review import _bind  # noqa: E402
+from daddy_reviews.review_scope import (  # noqa: E402
+    MODES, materialize_scope, release_scope, review_scope)
+
+# Skill review targets that mean "the whole repository at HEAD".
+ALIASES = {"architecture": "repo", "decision": "repo"}
 
 
 class ReviewAbstention(Exception):
     """A source or coverage contract failed closed."""
 
 
-def _git(root: Path, *args: str) -> str:
-    try:
-        cp = subprocess.run(
-            ["git", "-C", str(root), *args], capture_output=True, text=True,
-            encoding="utf-8", errors="strict", timeout=30, check=False,
-            env={**os.environ, "GIT_OPTIONAL_LOCKS": "0"},
-        )
-    except (OSError, subprocess.TimeoutExpired, UnicodeError) as exc:
-        raise ReviewAbstention(f"Git unavailable or invalid ({type(exc).__name__})") from exc
-    if cp.returncode:
-        raise ReviewAbstention(f"Git inspection failed: {cp.stderr.strip()[:240]}")
-    if len(cp.stdout.encode("utf-8")) > MAX_PATCH_BYTES:
-        raise ReviewAbstention("Git inspection exceeded bounded output budget")
-    return cp.stdout
-
-
-def _commit(root: Path, ref: str) -> str:
-    if not ref or ref.startswith("-") or "\x00" in ref or "\n" in ref:
-        raise ReviewAbstention("Invalid revision")
-    sha = _git(root, "rev-parse", "--verify", "--end-of-options", ref + "^{commit}").strip()
-    if len(sha) != 40 or any(ch not in "0123456789abcdef" for ch in sha):
-        raise ReviewAbstention("Revision is not a full SHA-1 commit")
-    return sha
-
-
-def _patch(root: Path, *refs: str) -> str:
-    return _git(root, "-c", "core.quotePath=false", "diff", "--no-ext-diff",
-                "--no-textconv", "--no-color", "--find-renames", "--unified=0",
-                *refs, "--")
+class _Parser(argparse.ArgumentParser):
+    def error(self, message):  # argparse would print usage text and exit
+        raise ReviewAbstention(message)
 
 
 def run(argv: list[str] | None = None) -> dict:
-    p = argparse.ArgumentParser(description="Read-only Daddy Reviews for Claude Code")
+    p = _Parser(description="Read-only Daddy Reviews for Claude Code")
     p.add_argument("--root", default=".", help="Path inside target Git worktree")
-    p.add_argument("--scope", choices=("working", "branch"), default="working")
+    p.add_argument("--scope", choices=[*MODES, *ALIASES], default="working")
     p.add_argument("--base", help="Required explicit base revision for branch scope")
+    p.add_argument("--head", default="HEAD", help="Head revision for branch/commit/repo scope")
     p.add_argument("--task", default="Review changed code")
+    p.add_argument("--materialize", action="store_true",
+                   help="Persist the read-only snapshot for native agents")
+    p.add_argument("--scope-parent", help="Snapshot parent directory outside the working tree")
     args = p.parse_args(argv)
-    if args.scope == "branch" and not args.base:
+    scope = ALIASES.get(args.scope, args.scope)
+    if scope == "branch" and not args.base:
         raise ReviewAbstention("Branch review requires explicit --base")
-    if args.scope == "working" and args.base:
+    if scope != "branch" and args.base:
         raise ReviewAbstention("--base only applies to branch scope")
-    requested = Path(args.root).resolve()
-    root = Path(_git(requested, "rev-parse", "--show-toplevel").strip()).resolve()
-    head = _commit(root, "HEAD")
-    if args.scope == "branch":
-        if _git(root, "status", "--porcelain=v1", "--untracked-files=normal"):
-            raise ReviewAbstention("Branch checkout is dirty; use working scope or a clean checkout")
-        base = _commit(root, args.base)
-        patch = _patch(root, f"{base}...{head}")
-        selection = {"scope": "branch", "base_sha": base, "head_sha": head}
+    root = Path(args.root).resolve()
+    selection = {"scope": scope, "requested_scope": args.scope, "base": args.base, "head": args.head}
+    persisted = None
+    if args.materialize:
+        persisted = materialize_scope(root, scope, args.base, args.head,
+                                      Path(args.scope_parent) if args.scope_parent else None,
+                                      "temp" if args.scope_parent else "git-dir")
+        # Nothing may outlive this call except a snapshot the caller is told about.
+        try:
+            patch, provenance = persisted.pop("patch"), persisted["provenance"]
+            if not patch and scope != "repo" and not provenance["excluded_changes"]:
+                release_scope(Path(persisted["scope_dir"]))
+                persisted = None
+                evidence = None
+            else:
+                evidence = _bind(_review.review_patch(Path(persisted["source_root"]), patch, args.task),
+                                 provenance)
+        except BaseException:
+            for number in SIGNALS:
+                signal.signal(number, signal.SIG_IGN)
+            if persisted:
+                release_scope(Path(persisted["scope_dir"]))
+            raise
     else:
-        patch = _patch(root, head)
-        untracked = _git(root, "ls-files", "--others", "--exclude-standard", "-z").count("\x00")
-        selection = {"scope": "working", "head_sha": head,
-                     "untracked_files_excluded": untracked}
-    if not patch:
-        return {"status": "no_tracked_diff", "selection": selection,
-                "notice": "No tracked patch analyzed; this is not a clean-code verdict."}
-    evidence = review_patch(root, patch, args.task)
-    if _commit(root, "HEAD") != head:
-        raise ReviewAbstention("HEAD changed during analysis")
-    if args.scope == "branch":
-        if _git(root, "status", "--porcelain=v1", "--untracked-files=normal"):
-            raise ReviewAbstention("Checkout changed during branch review")
-        if _patch(root, f"{base}...{head}") != patch:
-            raise ReviewAbstention("Branch diff changed during analysis")
-    elif _patch(root, head) != patch:
-        raise ReviewAbstention("Working diff changed during analysis")
-    return {"status": "evidence_generated", "selection": selection,
-            "patch_sha256": hashlib.sha256(patch.encode("utf-8")).hexdigest(),
-            "advisory_only": True,
-            "notice": "All candidates unverified; no project tests, model calls, approvals, or publishing ran.",
-            "review": evidence}
+        with review_scope(root, scope, args.base, args.head) as (source, patch, provenance):
+            evidence = _bind(_review.review_patch(source, patch, args.task), provenance)
+    selection.update(head_sha=provenance["head_commit"], snapshot_id=provenance["snapshot_id"],
+                     review_id=provenance["review_id"], coverage=provenance["coverage"],
+                     untracked_files=provenance.get("untracked_files", []),
+                     eol_normalized_files=provenance.get("eol_normalized_files", []))
+    result = {"selection": selection, "advisory_only": True,
+              "notice": ("Deterministic candidates only; native specialists must inspect the snapshot. "
+                         "No project tests, model calls, approvals, or publishing ran.")}
+    if persisted:
+        result["snapshot"] = {k: v for k, v in persisted.items() if k != "provenance"}
+    if not patch and provenance["excluded_changes"]:
+        # Changes exist but none could be shown as text: still a review target.
+        result.update(status="evidence_generated", review=evidence, notice=(
+            "Every change in this scope is excluded from the patch (see "
+            "review.provenance.excluded_changes); review them by path and disclose them."))
+        return result
+    if not patch and scope != "repo":
+        result.update(status="no_changes",
+                      notice=("No changes in this scope; this is not a clean-code verdict. "
+                              "Use --scope repo for a bounded whole-repository review."
+                              + (" Line-ending-only differences were not reviewed: see "
+                                 "selection.eol_normalized_files." if provenance.get("eol_normalized_files") else "")))
+        return result
+    result.update(status="evidence_generated", review=evidence)
+    return result
+
+
+SIGNALS = [getattr(signal, name) for name in ("SIGTERM", "SIGHUP") if hasattr(signal, name)]
+
+
+def _terminate(signum, frame):
+    # Turn a polite termination (host tool timeout) into an exception, so the
+    # release-on-failure path removes a snapshot nobody was told about. Later
+    # signals are ignored so they cannot interrupt that cleanup.
+    for number in SIGNALS:
+        signal.signal(number, signal.SIG_IGN)
+    raise ReviewAbstention(f"Terminated by signal {signum}")
 
 
 def main() -> int:
+    for number in SIGNALS:
+        signal.signal(number, _terminate)
+    result = None
     try:
         result = run()
-    except (ReviewAbstention, DiffError, OSError, ValueError) as exc:
-        print(json.dumps({"status": "abstained", "reason": str(exc)[:300], "advisory_only": True}))
+        sys.stdout.write(json.dumps(result, indent=2) + "\n")
+        sys.stdout.flush()
+    except Exception as exc:  # every failure is a JSON abstention, never a traceback
+        for number in SIGNALS:
+            signal.signal(number, signal.SIG_IGN)
+        snapshot = (result or {}).get("snapshot")
+        if snapshot:  # the snapshot was never announced; do not leave it behind
+            try:
+                release_scope(Path(snapshot["scope_dir"]))
+            except Exception:
+                pass
+        reason = str(exc) if isinstance(exc, (ReviewAbstention, DiffError)) else type(exc).__name__
+        print(json.dumps({"status": "abstained", "reason": reason[:300], "advisory_only": True}))
         return 2
-    print(json.dumps(result, indent=2))
     return 0 if result["status"] == "evidence_generated" else 2
 
 

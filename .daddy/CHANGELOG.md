@@ -13,3 +13,6 @@ Static CLI review now pairs its patch with pinned Git head blobs, explicit base/
 
 ## 2026-12-10 — committed scope hardening (format v2)
 Two independent adversarial review rounds confirmed 27 findings, the most serious being silent finding loss through Git attributes and local config. Capture now uses an isolated object-only Git repository, blob-to-blob diffs with a pinned algorithm, byte-level text classification, explicit excluded changes, and ADR-015 path exclusions. 875 passed/6 skipped. The AUD-001 consumer map was recorded and slices A–E planned.
+
+## 2026-12-10 — M09A.2 scope engine (slice A)
+Every review mode now reads an immutable snapshot: working (including untracked), staged, branch, commit and repo, persisted under the Git directory with verify, release and sweep commands, and wired through the bridge, native skill and agents. Four independent adversarial review rounds confirmed 48 defects; all were fixed with regression tests or recorded as accepted limitations. Capacity limits now narrow coverage by change priority with disclosure instead of aborting, and diff time is bounded. 1009 passed/7 skipped; 64/64 fix-reverting mutations caught. Native host proof (M09A.3) is next.

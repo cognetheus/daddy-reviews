@@ -1,0 +1,14 @@
+# command: /usr/bin/python3 -I scripts/claude_review.py --root <fixture> --scope working --materialize; scope-verify; scope-release; --scope nope; scope-sweep (fixture: untracked a.py and Icon\r; bridge output kept outside the fixture)
+Python 3.9.6
+bridge exit 0
+evidence_generated partial ['"Icon\\r"', 'a.py'] eol_normalized_files=[] snapshot_dir_announced=True
+verify exit 0
+release exit 0
+{"status": "abstained", "reason": "argument --scope: invalid choice: 'nope' (choose from 'working', 'staged', 'branch', 'commit', 'repo', 'architecture', 'decision')", "advisory_only": true}
+ bad-arg exit 2
+{
+  "released": [],
+  "kept": [],
+  "scratch_released": []
+}
+sweep exit 0

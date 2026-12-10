@@ -153,13 +153,44 @@ def test_committed_scope_rejects_invalid_revisions(repository, ref):
             pytest.fail('Invalid ref reached source review')
 
 
-@pytest.mark.parametrize('limit', ['MAX_FILES', 'MAX_SOURCE_BYTES', 'MAX_TREE_BYTES'])
+@pytest.mark.parametrize('limit', ['MAX_FILES', 'MAX_TREE_BYTES'])
 def test_committed_scope_enforces_capture_limits(repository, monkeypatch, limit):
     from daddy_reviews import git_review_scope as scopes
     monkeypatch.setattr(scopes, limit, 0)
     with pytest.raises(DiffError, match='limit'):
         with scopes.committed_scope(repository[0], repository[1]):
             pytest.fail('Exceeded limit reached source review')
+
+
+def test_aggregate_byte_limits_narrow_coverage_instead_of_aborting(repository, monkeypatch):
+    from daddy_reviews import git_review_scope as scopes
+    monkeypatch.setattr(scopes, 'MAX_SOURCE_BYTES', 0)
+    with scopes.committed_scope(repository[0], repository[1]) as (source, patch, provenance):
+        assert provenance['coverage'] == 'partial' and patch == ''
+        assert not any(source.rglob('*.py'))
+        assert {row['reason'] for row in provenance['excluded_files']} == {'source_size_limit'}
+        assert {row['reason'] for row in provenance['excluded_changes']} == {'source_size_limit'}
+
+
+def test_patch_byte_limit_excludes_changes_instead_of_aborting(repository, monkeypatch):
+    from daddy_reviews import git_review_scope as scopes
+    monkeypatch.setattr(scopes, 'MAX_PATCH_BYTES', 10)
+    with scopes.committed_scope(repository[0], repository[1]) as (source, patch, provenance):
+        assert patch == '' and provenance['coverage'] == 'partial'
+        assert provenance['files']
+        assert {row['reason'] for row in provenance['excluded_changes']} == {'patch_size_limit'}
+
+
+def test_binary_bytes_do_not_consume_the_text_source_budget(repository, monkeypatch):
+    from daddy_reviews import git_review_scope as scopes
+    root, base, _ = repository
+    (root / 'blob.bin').write_bytes(b'\0' * 5000)
+    git(root, 'add', 'blob.bin')
+    git(root, 'commit', '-qm', 'test: binary')
+    monkeypatch.setattr(scopes, 'MAX_SOURCE_BYTES', 4000)
+    with scopes.committed_scope(root, base) as (source, patch, provenance):
+        assert {'path': 'blob.bin', 'reason': 'binary_or_non_utf8'} in provenance['excluded_files']
+        assert not any(row['reason'] == 'source_size_limit' for row in provenance['excluded_files'])
 
 
 def test_committed_scope_cleanup_on_consumer_failure(repository):
@@ -418,14 +449,6 @@ def test_replace_objects_cannot_substitute_reviewed_source(repository):
         assert provenance['head_commit'] == head
 
 
-def test_patch_limit_is_enforced(repository, monkeypatch):
-    from daddy_reviews import git_review_scope as scopes
-    monkeypatch.setattr(scopes, 'MAX_PATCH_BYTES', 10)
-    with pytest.raises(DiffError, match='limit'):
-        with scopes.committed_scope(repository[0], repository[1]):
-            pytest.fail('Oversized patch reached review')
-
-
 def _commit_tree(root, head, entries):
     tree = _git_input(root, ['mktree'], ''.join(f'{mode} {kind} {oid}\t{name}\n'
                                                 for mode, kind, oid, name in entries))
@@ -660,3 +683,130 @@ def test_shallow_history_fails_closed(repository, tmp_path):
     with pytest.raises(DiffError):
         with committed_scope(clone, base, 'HEAD'):
             pytest.fail('Shallow boundary reached review')
+
+
+def _tamper_commit_graph(root, commit, tree):
+    """Point one commit's commit-graph tree entry elsewhere (local derived cache only)."""
+    import struct
+    git(root, 'commit-graph', 'write', '--reachable')
+    graph = root / '.git' / 'objects' / 'info' / 'commit-graph'
+    commit, tree = bytes.fromhex(commit), bytes.fromhex(tree)
+    data = bytearray(graph.read_bytes())
+    assert data[:4] == b'CGPH'
+    chunks = {bytes(data[8 + 12 * i:12 + 12 * i]): struct.unpack('>Q', data[12 + 12 * i:20 + 12 * i])[0]
+              for i in range(data[6] + 1)}
+    width = len(commit)
+    count = (chunks[b'CDAT'] - chunks[b'OIDL']) // width
+    oids = [bytes(data[chunks[b'OIDL'] + i * width:chunks[b'OIDL'] + (i + 1) * width]) for i in range(count)]
+    position = chunks[b'CDAT'] + oids.index(commit) * (width + 16)
+    graph.chmod(0o644)
+    data[position:position + width] = tree
+    graph.write_bytes(bytes(data))
+
+
+def test_commit_graph_cache_cannot_hide_committed_changes(repository):
+    root, base, head = repository
+    clean = _clean_review(root, base, head)
+    _tamper_commit_graph(root, head, git(root, 'rev-parse', base + '^{tree}'))
+    assert git(root, 'diff', '--stat', base, head) == ''  # plain Git is fooled
+    tampered = _clean_review(root, base, head)
+    assert tampered['findings'] == clean['findings']
+    assert tampered['provenance']['patch_sha256'] == clean['provenance']['patch_sha256']
+
+
+def test_deep_alternates_chain_is_flattened(tmp_path):
+    from daddy_reviews.git_review_scope import committed_scope
+    origin = tmp_path / 'r0'
+    git(tmp_path, 'init', '-q', str(origin))
+    git(origin, 'commit', '--allow-empty', '-qm', 'test: base')
+    base = git(origin, 'rev-parse', 'HEAD')
+    (origin / 'app.py').write_text(BUG)
+    git(origin, 'add', '.')
+    git(origin, 'commit', '-qm', 'test: regression')
+    head = git(origin, 'rev-parse', 'HEAD')
+    for index in range(1, 7):
+        repo = tmp_path / f'r{index}'
+        git(tmp_path, 'init', '-q', str(repo))
+        (repo / '.git' / 'objects' / 'info' / 'alternates').write_text(f'../../../r{index - 1}/.git/objects\n')
+    target = tmp_path / 'r6'
+    assert git(target, 'cat-file', '-t', head) == 'commit'
+    with committed_scope(target, base, head) as (source, patch, _):
+        assert (source / 'app.py').read_text() == BUG
+        assert 'committed_only' in patch
+
+
+def test_batched_blob_diffs_match_single_pair_diffs(tmp_path):
+    import random
+    from daddy_reviews import git_review_scope as scopes
+    git(tmp_path, 'init', '-q')
+    rng = random.Random(9)
+    words = ['a', 'b', '', '    pass', 'def f():', '}', '{', 'x = 1', '\\ no', '@@ -1 +1 @@', 'diff --git a/x b/x']
+    pairs = []
+    for index in range(120):
+        lines = [rng.choice(words) for _ in range(rng.randint(0, 30))]
+        edited = list(lines)
+        for _ in range(rng.randint(1, 6)):
+            position = rng.randint(0, len(edited))
+            if edited and rng.random() < 0.5:
+                edited.pop(min(position, len(edited) - 1))
+            else:
+                edited.insert(position, rng.choice(words))
+        old = '\n'.join(lines) + ('\n' if rng.random() < 0.7 else '')
+        new = '\n'.join(edited) + ('\n' if rng.random() < 0.7 else '')
+        if old == new:
+            new += 'tail\n'
+        oids = [subprocess.run(['git', '-C', str(tmp_path), 'hash-object', '-w', '--stdin'], input=text,
+                               capture_output=True, text=True, check=True).stdout.strip() for text in (old, new)]
+        pairs.append(tuple(oids))
+    deadline = scopes.monotonic() + 60
+    with scopes._object_repository(tmp_path, 40, deadline) as repo:
+        batched = scopes._batch_hunks(repo, pairs, deadline)
+        single = {index: single_pair_hunks(scopes, repo, pair, deadline) for index, pair in enumerate(pairs)}
+    assert batched == single
+
+
+def single_pair_hunks(scopes, repo, pair, deadline):
+    """Oracle: Git's own blob-to-blob diff of one pair, function context stripped."""
+    output = scopes._git(repo, ['--attr-source=' + scopes.EMPTY_TREES[40], 'diff', *scopes.DIFF_OPTIONS,
+                                *pair], scopes.MAX_PATCH_BYTES, deadline)
+    lines = output.decode('utf-8').split('\n')
+    if lines and lines[-1] == '':
+        lines.pop()
+    return scopes._hunks_from(lines)
+
+
+def test_oversized_diff_batches_are_bisected_and_single_overflows_disclosed(tmp_path):
+    from daddy_reviews import git_review_scope as scopes
+    git(tmp_path, 'init', '-q')
+    texts = [('a\n' * 50, 'b\n' * 50), ('x\n', 'y\n'), ('1\n', '2\n'), ('p\n' * 400, 'q\n' * 400)]
+    pairs = [tuple(subprocess.run(['git', '-C', str(tmp_path), 'hash-object', '-w', '--stdin'], input=t,
+                                  capture_output=True, text=True, check=True).stdout.strip() for t in pair)
+             for pair in texts]
+    deadline = scopes.monotonic() + 60
+    with scopes._object_repository(tmp_path, 40, deadline) as repo:
+        found = scopes._batch_hunks(repo, pairs, deadline, limit=1500)
+        assert found[3] == 'patch_size_limit'
+        assert {i: found[i] for i in (0, 1, 2)} == {
+            i: single_pair_hunks(scopes, repo, pairs[i], deadline) for i in (0, 1, 2)}
+
+
+def test_slow_diffs_are_bisected_and_disclosed_not_fatal(tmp_path, monkeypatch):
+    from daddy_reviews import git_review_scope as scopes
+    git(tmp_path, 'init', '-q')
+    pairs = [tuple(subprocess.run(['git', '-C', str(tmp_path), 'hash-object', '-w', '--stdin'], input=t,
+                                  capture_output=True, text=True, check=True).stdout.strip() for t in pair)
+             for pair in (('a\n', 'b\n'), ('slow\n', 'slower\n'), ('c\n', 'd\n'))]
+    original = scopes._diff_trees
+
+    def slow_for_one(repo, chunk, deadline, limit):
+        if any(index == 1 for index, _ in chunk):
+            raise scopes._Timeout('simulated slow diff')
+        return original(repo, chunk, deadline, limit)
+    monkeypatch.setattr(scopes, '_diff_trees', slow_for_one)
+    deadline = scopes.monotonic() + 60
+    with scopes._object_repository(tmp_path, 40, deadline) as repo:
+        found = scopes._batch_hunks(repo, pairs, deadline)
+        assert found[1] == 'diff_time_limit'
+        assert isinstance(found[0], list) and isinstance(found[2], list)
+        stopped = scopes._batch_hunks(repo, pairs, deadline, stop=scopes.monotonic() - 1)
+        assert set(stopped.values()) == {'diff_time_limit'}

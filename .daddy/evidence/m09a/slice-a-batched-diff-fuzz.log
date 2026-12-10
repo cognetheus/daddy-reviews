@@ -1,0 +1,3 @@
+# command: .venv/bin/python .daddy/evidence/m09a/scripts/fuzz_batch.py (10 seeds x 150 pairs; DIFF_BATCH in {1,7,64,2000}; output limit in {default,4000,20000} with bisection; a pair diffed alone that overflows is a disclosed reason string; oracle = git diff of one blob pair)
+pairs=1500 mismatched=0 disclosed_single_pair_limits=0
+# exit 0
